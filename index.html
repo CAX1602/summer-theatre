@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="theme-color" content="#1c0d0b">
+<meta name="description" content="《湖之四相》第二相：夏相《影戏院》。烈日下的红丝绒皮影剧院，6 房间 24 视角、6 纯图形机关、双结局，离线可玩。">
+<title>湖之四相·夏相：影戏院</title>
+<link rel="stylesheet" href="css/style.css">
+<style>:root{ --brass:#d4a24e; --brass-bright:#f6d98c; --rust:#b33124; --teal:#d99a4e; --line:rgba(212,162,78,.45); } .btn-primary{ background:linear-gradient(#a82c20,#5c140e); border-color:#e3b35c; color:#fbe8c2; } .btn-primary:hover{ background:linear-gradient(#c4372a,#6e1911); } .btn-lens-on{ background:linear-gradient(#1f4f6e,#102c40); border-color:#7ce4ff; color:#dff8ff; box-shadow:0 0 12px rgba(90,200,255,.4); } .title-sub{ color:#e3a857; } .title-pre{ color:#d9b87c; } #room-name{ background:rgba(44,14,10,.85); border-color:rgba(212,162,78,.45); }</style>
+</head>
+<body>
+<div id="app">
+  <div id="title-screen">
+    <div id="title-bg"></div>
+    <div class="title-vignette"></div>
+    <div class="title-content">
+      <div class="title-pre">PHASE II · THE SHADOW THEATRE</div>
+      <h1 class="title-main">影戏院</h1>
+      <div class="title-sub">夏相 · 幕下之影</div>
+      <div class="title-tag">影子比人先坐下。</div>
+      <div class="title-btns">
+        <button id="btn-continue" class="btn btn-big hidden">继续游戏</button>
+        <button id="btn-new" class="btn btn-big btn-primary">开始新游戏</button>
+        <button id="btn-help-title" class="btn btn-big">玩法说明</button>
+      </div>
+      <div class="title-foot">湖之四相 第二相 · 6 场景 24 视角 · 6 纯图形机关 · 双结局 · 离线可玩</div>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div id="stage-wrap">
+      <div id="stage"></div>
+      <div id="lens-overlay" class="hidden"><div class="lens-ring"></div></div>
+      <button id="turn-left" class="turn-btn turn-left" aria-label="向左转"><span>‹</span></button>
+      <button id="turn-right" class="turn-btn turn-right" aria-label="向右转"><span>›</span></button>
+      <div id="topbar">
+        <div id="room-name"></div>
+        <div id="top-btns">
+          <button id="btn-lens" class="btn btn-small hidden">灵视</button>
+          <button id="btn-journal" class="btn btn-small">笔记</button>
+          <button id="btn-hint" class="btn btn-small">提示</button>
+          <button id="btn-menu" class="btn btn-small">菜单</button>
+        </div>
+      </div>
+      <div id="dlg" class="hidden">
+        <div id="dlg-who"></div>
+        <div id="dlg-text"></div>
+      </div>
+      <div id="inv-wrap">
+        <div id="inv-info"></div>
+        <div id="inventory"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-layer" class="hidden"></div>
+  <div id="fade"></div>
+  <div id="cinema" class="hidden"></div>
+
+  <div id="rotate-tip" role="dialog" aria-label="请横屏游玩">
+    <div class="rotate-phone" aria-hidden="true">
+      <svg viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="6" width="36" height="84" rx="7" fill="#141815" stroke="#c9974a" stroke-width="3"/>
+        <rect x="20" y="16" width="24" height="58" rx="2" fill="#252d28"/>
+        <circle cx="32" cy="82" r="3" fill="#c9974a"/>
+      </svg>
+    </div>
+    <h2 class="rotate-title">请把屏幕横过来</h2>
+    <p class="rotate-text">影戏院的厅堂是横着铺开的，横屏才看得清皮影与光路。</p>
+    <ul class="rotate-list">
+      <li>先关掉设备的<b>「方向锁定 / 竖屏锁定」</b>，再把手机或平板横过来。</li>
+      <li>如果是在 QQ 里打开的，先点右上角菜单选<b>「在浏览器中打开」</b>。</li>
+      <li>也可以直接点下面的按钮，就用当前方向继续玩。</li>
+    </ul>
+    <div class="rotate-btns">
+      <button id="btn-try-landscape" class="btn btn-primary">全屏并尝试横屏</button>
+      <button id="btn-portrait-ok" class="btn">就用竖屏继续</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/engine-art.js"></script>
+<script src="js/pl-common.js"></script>
+<script src="js/pl-summer.js"></script>
+<script src="js/scene-props.js"></script>
+<script src="js/engine-core.js"></script>
+<script src="js/game-data.js"></script>
+<script src="js/game-logic-a.js"></script>
+<script src="js/game-logic-b.js"></script>
+<script src="js/game-logic-c.js"></script>
+<script src="js/game-steps.js"></script>
+<script src="js/art-core.js"></script>
+<script src="js/art-r1.js"></script>
+<script src="js/art-r2.js"></script>
+<script src="js/art-r3.js"></script>
+<script src="js/art-end.js"></script>
+<script src="js/engine-ui.js"></script>
+</body>
+</html>
