@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
 <meta name="theme-color" content="#1c0d0b">
-<meta name="description" content="《湖之四相》第二相：夏相《影戏院》。烈日下的红丝绒皮影剧院，6 房间 24 视角、6 纯图形机关、双结局，离线可玩。">
+<meta name="description" content="《湖之四相》第二相：夏相《影戏院》特写版。红丝绒门厅剧场与冷青镜窖后场两房八面，长按开柜、右侧折叠背包、6 纯图形机关、先散场后归真的双结局，离线可玩。">
 <title>湖之四相·夏相：影戏院</title>
 <link rel="stylesheet" href="css/style.css">
 <style>:root{ --brass:#d4a24e; --brass-bright:#f6d98c; --rust:#b33124; --teal:#d99a4e; --line:rgba(212,162,78,.45); } .btn-primary{ background:linear-gradient(#a82c20,#5c140e); border-color:#e3b35c; color:#fbe8c2; } .btn-primary:hover{ background:linear-gradient(#c4372a,#6e1911); } .btn-lens-on{ background:linear-gradient(#1f4f6e,#102c40); border-color:#7ce4ff; color:#dff8ff; box-shadow:0 0 12px rgba(90,200,255,.4); } .title-sub{ color:#e3a857; } .title-pre{ color:#d9b87c; } #room-name{ background:rgba(44,14,10,.85); border-color:rgba(212,162,78,.45); }</style>
@@ -19,14 +19,14 @@
     <div class="title-content">
       <div class="title-pre">PHASE II · THE SHADOW THEATRE</div>
       <h1 class="title-main">影戏院</h1>
-      <div class="title-sub">夏相 · 幕下之影</div>
+      <div class="title-sub">夏相 · 幕下之影 · 特写版</div>
       <div class="title-tag">影子比人先坐下。</div>
       <div class="title-btns">
         <button id="btn-continue" class="btn btn-big hidden">继续游戏</button>
         <button id="btn-new" class="btn btn-big btn-primary">开始新游戏</button>
         <button id="btn-help-title" class="btn btn-big">玩法说明</button>
       </div>
-      <div class="title-foot">湖之四相 第二相 · 6 场景 24 视角 · 6 纯图形机关 · 双结局 · 离线可玩</div>
+      <div class="title-foot">特写版 · 2 房 8 面 · 长按开柜 · 右侧折叠背包 · 6 纯图形机关 · 双结局</div>
     </div>
   </div>
 
@@ -53,6 +53,8 @@
         <div id="inv-info"></div>
         <div id="inventory"></div>
       </div>
+      <button id="cu-back" class="hidden" type="button" aria-label="back"></button>
+      <button id="inv-fold" class="hidden" type="button" aria-label="fold"></button>
     </div>
   </div>
 
@@ -93,9 +95,9 @@
 <script src="js/game-logic-c.js"></script>
 <script src="js/game-steps.js"></script>
 <script src="js/art-core.js"></script>
+<script src="js/art-v2.js"></script>
 <script src="js/art-r1.js"></script>
 <script src="js/art-r2.js"></script>
-<script src="js/art-r3.js"></script>
 <script src="js/art-end.js"></script>
 <script src="js/engine-ui.js"></script>
 </body>

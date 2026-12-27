@@ -1,7 +1,7 @@
-/* 夏相《影戏院》逻辑 C：组合、机关奖励、里程碑、结局条件、透镜钩子、开局字幕 */
+/* 夏相《影戏院》特写版逻辑 C：组合、机关奖励、里程碑、结局条件与封后仪式 */
 (function (root) {
   'use strict';
-  var RL = root.RL;
+  var RL = root.RL = root.RL || {};
 
   RL.COMBO_LIST = [
     {
@@ -10,7 +10,7 @@
         RL.take(s, 'brass_rim'); RL.take(s, 'blue_glass');
         RL.give(s, 'blue_lens');
         s.flags.lensUnlocked = true;
-        RL.note(s, 'lens_note', '蓝滤光镜', '点右上角「灵视」开关蓝滤光，能显出隐藏底字与底片秘印。');
+        RL.note(s, 'lens_note', '蓝滤光镜', '点右上角「灵视」开关蓝滤光，能显出隐藏蓝纹、图形与底片夹层秘印。');
         return RL.evLines([RL.pickupLine('blue_lens')]);
       }
     },
@@ -52,44 +52,43 @@
     }
   ];
 
-  // 6 个 Plib 奖励：一律 revealLoot 露出 + 持久推进 flag（绝不直接 give 谜题奖励）
   RL.PZ_REWARDS = {
     su_rings: function (s) {
       s.flags.ringsAligned = true;
       RL.revealLoot(s, 'hs_f_rings', ['blue_glass']);
-      return RL.evSay('日晷四环归位，天窗铜格弹开，落出一片蓝玻璃。');
+      return RL.evSay('日晷四环归位，铜格弹开，露出一片蓝玻璃。');
     },
     su_shadow: function (s) {
       s.flags.shadowLit = true;
       RL.revealLoot(s, 'hs_a_shadow', ['pole']);
-      return RL.evSay('皮影叠成一尊，灯箱侧架弹出一根挑影长竿。');
+      return RL.evSay('皮影叠成一尊，灯箱暗舱弹出一根挑影长竿。');
     },
     su_hexbeam: function (s) {
       s.flags.beamAligned = true;
       RL.revealLoot(s, 'hs_p_hexbeam', ['brass_rim']);
-      return RL.evSay('双色光束贯通棱镜，外圈铜镜框松脱，西侧暗道门也开了。');
+      return RL.evSay('双色光束贯通棱镜，外圈铜镜框松脱露出。');
     },
     su_weight: function (s) {
       s.flags.weightBalanced = true;
       RL.revealLoot(s, 'hs_c_weight', ['reel_b']);
-      return RL.evSay('双盘天平持平，底座暗屉推出半盘胶片。');
+      return RL.evSay('双盘天平持平，底座暗舱推出半盘胶片。');
     },
     su_counter: function (s) {
       s.flags.gearsEngaged = true;
       RL.revealLoot(s, 'hs_u_counter', ['key_stair']);
-      return RL.evSay('四轮归齿，柜心吐出一把暗梯铜钥，西侧小门也开了。');
+      return RL.evSay('四轮归齿，台心暗舱吐出一把铜钥匙。');
     },
     su_rule: function (s) {
       s.flags.latticeOpen = true;
       RL.revealLoot(s, 'hs_m_rule', ['black_box']);
-      return RL.evSay('窗花线影闭合，台座缓缓升起一只黑胶片匣。');
+      return RL.evSay('窗花线影闭合，台座暗舱升起一只黑胶片匣。');
     }
   };
 
   RL.CLAIM_ITEM_HOOKS = {
     blue_lens: function (s, ev) {
       s.flags.lensUnlocked = true;
-      RL.note(s, 'lens_note', '蓝滤光镜', '点右上角「灵视」开关蓝滤光，能显出隐藏底字与底片秘印。');
+      RL.note(s, 'lens_note', '蓝滤光镜', '点右上角「灵视」开关蓝滤光，能显出隐藏蓝纹与底片夹层秘印。');
       if (ev) ev.push({ t: 'say', lines: [{ who: 'narr', text: '蓝玻璃把世界洗成了一片冷色。' }] });
     },
     true_seal: function (s, ev) {
@@ -99,115 +98,145 @@
   };
 
   function m(room, prereq, done, h1, h2, h3) {
-    var o = { room: room, done: done, h1: h1, h2: h2, h3: h3 };
-    if (prereq) o.prereq = prereq;
+    var o = { room: room, done: function (s) { return !!done(s); }, h1: h1, h2: h2, h3: h3 };
+    if (prereq) o.prereq = function (s) { return !!prereq(s); };
     return o;
   }
-  var T = function (s) { return !!s.flags.pzDone_su_rings; };
-  RL.MILESTONES = [
-    m('foyer', null, function (s) { return !!s.flags.pg1; }, '前台边立着一只装海报的铁筒。', '北墙右侧的红铜海报筒（带铜箍）可以点。', '点门厅北墙的海报筒拿残页一。'),
-    m('foyer', null, function (s) { return !!s.flags.dl_ticket_open; }, '东墙收银铁盒锁着三位数字，旁边挂着打孔票根。', '数墙上三格票根的圆孔数（4、8、1），去开票房铁盒。', '票房铁盒在门厅东墙右下柜子上，密码 4、8、1。'),
-    m('foyer', null, function (s) { return T(s); }, '门厅北墙中央的铜制日晷盘可以拨动。', '点门厅北墙中间的绿色铜边控制台解日晷四环。', '解开门厅 su_rings 日晷四环机关，会出现蓝玻璃片。'),
-    m('foyer', function (s) { return !!s.flags.lensUnlocked; }, function (s) { return !!s.flags.dl_cut_open; }, '门厅最右那扇去剪接室的门有密码盘，密码要用蓝镜照出来。', '开灵视（蓝滤光镜）看门厅南墙（背墙），浮出蓝字 315。', '门厅北墙最右门剪接室密码是 3、1、5。'),
-    m('aud', null, function (s) { return !!s.flags.pzDone_su_shadow; }, '舞台前沿摆着一台皮影戏灯箱（叠影台）。', '去观众大厅北侧舞台视角，点中央控制台解皮影叠影。', '解开观众大厅 su_shadow 机关可拿到长竹竿。'),
-    m('aud', function (s) { return !!s.flags.pzDone_su_shadow; }, function (s) { return !!s.flags.mimePleased; }, '后排过道站着一个戴白瓷面具的白衣演员。', '把红面皮影（素偶+红脸谱）交给后排右侧的哑伶。', '把红面皮影献给观众厅南墙右侧的哑伶，他会给你铁钩头。'),
-    m('aud', function (s) { return !!s.flags.mimePleased; }, function (s) { return !!s.flags.pitHooked; }, '舞台左前方有个黑漆漆的乐池，底下沉着东西。', '把竹竿与铁钩合成长柄钩，用它点乐池缺口。', '在舞台视角点左侧乐池并用长柄钩勾出胶片甲。'),
-    m('proj', null, function (s) { return !!s.flags.pzDone_su_hexbeam; }, '放映机房北墙中央的分光棱镜校准台还没调平。', '去放映机房北墙点中央铜镜台解六方铜镜阵。', '解开 su_hexbeam 铜镜阵，会掉出黄铜镜框并打开西暗道。'),
-    m('proj', function (s) { return !!s.flags.filmDeveloped; }, function (s) { return !!s.flags.filmLoaded; }, '显影好的母片该装进放映机了。', '放映机大盘机在放映机房东墙中央高台上。', '拿显影母片点放映机房东墙中央的大盘放映机。'),
-    m('proj', function (s) { return !!s.flags.filmLoaded; }, function (s) { return !!s.flags.projOn; }, '母片装好了，还差点亮投影。', '确认铜镜阵已解后，空手再点一次大盘放映机。', '空手再点一次放映机即可投出舞台图腾（projOn）。'),
-    m('cut', null, function (s) { return !!s.flags.pzDone_su_weight; }, '剪接室北墙的双盘配重天平还没配平。', '点剪接室北墙中央控制台解 su_weight 配重台。', '解开剪接室 su_weight 机关，底座会露出半盘胶片乙。'),
-    m('cut', function (s) { return !!s.flags.pzDone_su_weight; }, function (s) { return !!s.flags.filmDeveloped; }, '完整的母片要泡在显影液里才能显出影像。', '把拼好的完整母片放进剪接室北墙左侧的显影液槽。', '用 reel_full 点北墙左侧显影槽（hs_c_bath）得到显影母片。'),
-    m('puppet', null, function (s) { return !!s.flags.puppetCarved; }, '工坊北墙案板上放着没刻的白坯皮影，刻刀在票箱里。', '拿案板上的白坯皮影，和背包里的刻刀组合。', '白坯皮影+刻刀组合成素刻皮影（刻刀随后自动收起）。'),
-    m('puppet', null, function (s) { return !!s.flags.sl_mask_open; }, '工坊西墙面具柜的三符锁，答案挂在同面墙上方的牛皮横幅上。', '看横幅上的三个符号顺序：月牙、眼睛、太阳。', '西墙脸谱符锁拨成 月亮、眼睛、太阳。'),
-    m('puppet', null, function (s) { return !!s.flags.inkDoorOpen; }, '工坊东墙中央那扇墨面纹章门，门龛里空着一张脸的位置。', '从工坊东墙左侧脸谱架取下墨脸谱，贴进纹章门。', '先点东墙左侧脸谱架拿墨脸谱，再用墨脸谱点中间纹章门。'),
-    m('puppet', null, function (s) { return !!s.flags.pzDone_su_counter; }, '工坊北墙右侧的联动计数齿轮柜还没咬合。', '点北墙中央偏右的绿色控制台解计数轮机关。', '解开 su_counter 计数轮，会得到暗梯铜钥并开启西侧小门。'),
-    m('mirror', null, function (s) { return !!s.flags.pzDone_su_rule; }, '镜窖北墙中央的皮影窗花规律锁守着终局之物。', '点镜窖北墙中央控制台解开线影锁。', '解开 su_rule 线影锁，台座上会升起黑胶片匣。'),
-    m('mirror', function (s) { return !!s.flags.looted_hs_m_rule_black_box; }, function (s) { return !!s.flags.blackBoxOnAltar; }, '黑胶片匣该供在祭台上。', '把黑胶片匣放到镜窖北墙左侧的黑丝绒祭台上。', '在镜窖北墙用 black_box 点左侧黑丝绒祭台。'),
-    m('mirror', null, function (s) { return !!s.flags.sl_mirror_open; }, '镜窖东墙右侧铜镜柜的星符锁，上方铜牌刻着顺序。', '看镜柜正上方铜牌：菱形、三角、波纹；投影幕布上也能看到。', '东墙星符铜锁拨成 菱形、三角、波纹，可得残页五。'),
-    m('mirror', function (s) { return !!s.flags.endingSeen_normal; }, function (s) { return !!s.flags.sealPlaced; }, '祭台旁的铁片架在蓝滤光下似乎夹着别的东西。', '开灵视点北墙右侧底片铁架，收秘印后放到祭台上。', '蓝镜开启时点 hs_m_negative 两次拿秘印，再用秘印点祭台。'),
-
-    // 贯穿主线 any 链（覆盖全流程每一步，全部持久 flag 判断）
-    m('any', null, function (s) { return !!s.flags.dl_ticket_open; }, '先在门厅找找能开铁盒的线索。', '门厅东墙有打孔票根（圆点数即数字）。', '门厅东墙收银铁盒密码是 4、8、1，点开锁。'),
-    m('any', function (s) { return !!s.flags.dl_ticket_open; }, function (s) { return !!s.flags.looted_hs_f_box_knife; }, '票房铁盒开了，里面有工具。', '空手点门厅东墙的票房铁盒，收走刻刀。', '空手点 hs_f_box 收下皮影刻刀。'),
-    m('any', function (s) { return !!s.flags.looted_hs_f_box_knife; }, function (s) { return T(s); }, '门厅北墙中央的日晷机关可以解了。', '转身到门厅北墙，点中间的日晷控制台。', '解开门厅北墙 su_rings 机关。'),
-    m('any', function (s) { return T(s); }, function (s) { return !!s.flags.looted_hs_f_rings_blue_glass; }, '日晷机关弹出了一片蓝色物件。', '空手点日晷控制台上的金色 ▼ 徽章。', '点 hs_f_rings 收走蓝玻璃片。'),
-    m('any', function (s) { return !!s.flags.looted_hs_f_rings_blue_glass; }, function (s) { return !!s.flags.pzDone_su_shadow; }, '门厅北墙左侧大门通向观众大厅。', '从门厅北墙左门进观众厅，走到北墙舞台侧解开皮影叠影台。', '点门厅 hs_f_to_aud 进观众厅，解 aud_n 的 su_shadow。'),
-    m('any', function (s) { return !!s.flags.pzDone_su_shadow; }, function (s) { return !!s.flags.looted_hs_a_shadow_pole; }, '叠影灯箱弹出了一根长竿。', '点叠影灯箱上的金色 ▼ 徽章收下长竹竿。', '点 hs_a_shadow 收下挑影长竿。'),
-    m('any', function (s) { return !!s.flags.looted_hs_a_shadow_pole; }, function (s) { return !!s.flags.pzDone_su_hexbeam; }, '观众厅东侧门（东墙最右）能上放映机房。', '去放映机房北墙解开铜镜分光阵。', '在 aud_e 点 hs_a_to_proj 去放映机房，解 su_hexbeam。'),
-    m('any', function (s) { return !!s.flags.pzDone_su_hexbeam; }, function (s) { return !!s.flags.looted_hs_p_hexbeam_brass_rim; }, '铜镜阵松脱下一圈黄铜镜框。', '空手点铜镜校准台收走黄铜镜框。', '点 hs_p_hexbeam 收下黄铜镜框。'),
-    m('any', function (s) { return !!s.flags.looted_hs_p_hexbeam_brass_rim; }, function (s) { return !!s.flags.lensUnlocked; }, '黄铜镜框和蓝玻璃片正好能拼成一副滤光镜。', '背包里点黄铜镜框，再点蓝玻璃片组合。', 'comb brass_rim + blue_glass 做出蓝滤光镜。'),
-    m('any', function (s) { return !!s.flags.lensUnlocked; }, function (s) { return !!s.flags.dl_cut_open; }, '蓝滤光镜能显出剪接室门的密码。', '开灵视看门厅南墙蓝字，再回北墙最右门输入密码。', '门厅剪接室门锁 dl_cut 密码 3、1、5。'),
-    m('any', function (s) { return !!s.flags.dl_cut_open; }, function (s) { return !!s.flags.pzDone_su_weight; }, '门开了，进剪接室去配平胶片天平。', '进门厅北墙最右剪接室门，点中央控制台解配重天平。', '进 cut_n 解开 su_weight。'),
-    m('any', function (s) { return !!s.flags.pzDone_su_weight; }, function (s) { return !!s.flags.looted_hs_c_weight_reel_b; }, '天平底座露出了半盘胶片乙。', '空手点配重天平底座上的 ▼ 徽章。', '点 hs_c_weight 收下 reel_b。'),
-    m('any', function (s) { return !!s.flags.looted_hs_c_weight_reel_b; }, function (s) { return !!s.flags.puppetCarved; }, '去皮影工坊刻一个皮影偶：先从剪接室东墙门过去。', '在工坊北墙案板拿白坯皮影，再与背包刻刀组合。', 'puppet_n 拿 puppet_blank，与 knife 组合成 puppet_carved。'),
-    m('any', function (s) { return !!s.flags.puppetCarved; }, function (s) { return !!s.flags.sl_mask_open; }, '工坊西墙脸谱柜藏着红脸谱。', '看西墙上方横幅符号（月、眼、日），点下方柜开锁。', 'sl_mask 答案：月亮、眼睛、太阳。'),
-    m('any', function (s) { return !!s.flags.sl_mask_open; }, function (s) { return !!s.flags.looted_hs_u_mask_cab_face_red; }, '脸谱抽屉弹开了，红脸谱就在里面。', '空手点西墙脸谱柜收红脸谱。', '点 hs_u_mask_cab 收走 face_red。'),
-    m('any', function (s) { return !!s.flags.looted_hs_u_mask_cab_face_red; }, function (s) { return !!s.flags.redPuppetMade; }, '红脸谱可以给素刻皮影换脸了。', '背包里组合素刻皮影与红脸谱。', 'comb puppet_carved + face_red 得红面皮影。'),
-    m('any', function (s) { return !!s.flags.redPuppetMade; }, function (s) { return s.flags.mimePleased && !!s.flags.looted_hs_a_mime_hook_head; }, '红面皮影要献给观众厅后排的哑伶。', '回观众厅南墙右侧找白瓷面具哑伶，用红面偶点他再点白瓷盘。', '在 aud_s 用 puppet_red 点 hs_a_mime，再空手点一次收铁钩。'),
-    m('any', function (s) { return !!s.flags.looted_hs_a_mime_hook_head; }, function (s) { return s.flags.pitHooked && !!s.flags.looted_hs_a_pit_reel_a; }, '有了铁钩头，还缺一根长杆伸进乐池。', '组合长竹竿与铁钩头成长柄钩，去舞台乐池勾出胶片甲并收走。', 'comb pole+hook_head，在 aud_n 用 long_hook 点 hs_a_pit 再收 reel_a。'),
-    m('any', function (s) { return !!s.flags.pitHooked; }, function (s) { return !!s.flags.looted_hs_u_counter_key_stair; }, '工坊的联动计数齿轮柜能吐出暗梯铜钥。', '去工坊北墙解计数轮机关并收下暗梯铜钥。', '解 puppet_n 的 su_counter，再点 hs_u_counter 收 key_stair。'),
-    m('any', function (s) { return !!s.flags.looted_hs_a_pit_reel_a && !!s.flags.looted_hs_c_weight_reel_b; }, function (s) { return !!s.flags.filmDeveloped; }, '两盘半胶片都到手了，可以拼合显影。', '组合甲乙胶片成完整母片，拿到剪接室显影液槽浸泡。', 'comb reel_a+reel_b，在 cut_n 用 reel_full 点 hs_c_bath。'),
-    m('any', function (s) { return !!s.flags.filmDeveloped; }, function (s) { return !!s.flags.projOn; }, '显影母片该上放映机了。', '去放映机房东墙中央把显影母片装进去，再空手点一次开机。', '在 proj_e 用 reel_dev 点 hs_p_projector，再空手点一次。'),
-    m('any', function (s) { return !!s.flags.projOn; }, function (s) { return !!s.flags.looted_hs_m_rule_black_box; }, '放映开了，该去镜窖取终局黑匣。', '从放映机房西墙暗道进镜窖，解线影锁拿黑胶片匣。', '去 mirror_n 解 su_rule 并点 hs_m_rule 收 black_box。'),
-    m('any', function (s) { return !!s.flags.looted_hs_m_rule_black_box; }, function (s) { return !!s.flags.blackBoxOnAltar; }, '黑胶片匣要供上镜窖祭台。', '在镜窖北墙把黑胶片匣放到黑丝绒祭台上。', '在 mirror_n 用 black_box 点 hs_m_altar。'),
-    m('any', function (s) { return s.flags.blackBoxOnAltar && s.flags.projOn; }, function (s) { return !!s.flags.endingSeen_normal; }, '六个机关与祭台都已就位，可以散场了。', '点镜窖北墙最右侧四相凹槽石门，选「散场」。', '点 hs_m_gate 打开结局面板，选普通结局（散场）。'),
-    m('any', function (s) { return !!s.flags.endingSeen_normal; }, function (s) { return s.pages.length >= 5; }, '回门前还差几张相印残页，去把五页集齐。', '五页位置：门厅海报筒、观众厅南墙红椅、放映机房片盒堆、工坊墨面门龛（先贴墨脸谱）、镜窖东墙星符铜柜。', '按顺序补齐残页 1–5：hs_f_tube / hs_a_seat / hs_p_cans / 墨脸贴 hs_u_face_door 后点它 / 开 sl_mirror。'),
-    m('any', function (s) { return s.pages.length >= 5; }, function (s) { return !!s.flags.sealPlaced; }, '真结局需要蓝滤光下的真底秘印。', '在镜窖北墙开灵视点底片铁架两次拿秘印，再把秘印供到祭台。', 'lens on → hs_m_negative → hs_m_negative → lens off → 用 true_seal 点 hs_m_altar。'),
-    m('any', function (s) { return !!s.flags.sealPlaced; }, function (s) { return !!s.flags.endingSeen_true; }, '秘印归位，可以启真结局了。', '点镜窖北墙四相凹槽石门，选「归真」。', '点 hs_m_gate，选择「归真」（true）。')
-  ];
-
-  var PZ_KEYS = ['su_rings', 'su_shadow', 'su_hexbeam', 'su_weight', 'su_counter', 'su_rule'];
+  function flag(k) { return function (s) { return !!s.flags[k]; }; }
+  function looted(hs, it) { return function (s) { return !!s.flags['looted_' + hs + '_' + it]; }; }
+  function all6(s) {
+    var ks = ['su_rings', 'su_shadow', 'su_hexbeam', 'su_weight', 'su_counter', 'su_rule'];
+    return ks.every(function (k) { return !!s.flags['pzDone_' + k]; });
+  }
   function pzCount(s) {
-    var n = 0;
-    PZ_KEYS.forEach(function (k) { if (s.flags['pzDone_' + k]) n++; });
+    var n = 0, ks = ['su_rings', 'su_shadow', 'su_hexbeam', 'su_weight', 'su_counter', 'su_rule'];
+    ks.forEach(function (k) { if (s.flags['pzDone_' + k]) n++; });
     return n;
   }
+
+  // 里程碑：全部用持久 flag / pages / looted_ 判断，不用 RL.has；room 仅 foyer / proj / any
+  RL.MILESTONES = [
+    // ---- foyer 本地提示 ----
+    m('foyer', null, function (s) { return !!s.flags.cuCl_cab_puppet_d0_puppet_blank; }, '北墙中间的皮影木柜里压着牛皮白坯。', '空手点门厅北墙的皮影道具柜拉近，长按拉开上抽屉。', '点 cab_puppet 进特写 → 长按 d0 拉开 → 点白坯皮影图标收入背包 → 点下方 ↓ 退出。'),
+    m('foyer', null, flag('dl_ticket_open'), '东墙的票房收银铁盒锁着三位数字。', '门厅北墙右上的打孔票根铜牌画着三排圆孔，从左到右数出三位数。', '数门厅北墙右上票根圆孔（从左到右），点门厅东墙票房铁盒输入并点钥匙。'),
+    m('foyer', flag('dl_ticket_open'), looted('hs_f_box', 'knife'), '票房铁盒已经开了，里面有刻刀。', '空手点门厅东墙的票房收银铁盒，收下金色 ▼ 露出的刻刀。', '空手再点 hs_f_box 领走皮影刻刀（▼ 在铁盒敞口处）。'),
+    m('foyer', null, flag('sl_mask_open'), '门厅北墙右下的脸谱符锁圆盘铜箱可以拨符号。', '看同面墙上方牛皮横幅的三枚记号顺序，再点右下圆盘铜箱拨符。', 'sl_mask 三轮依次拨成月亮、眼睛、太阳，点钥匙钮开锁。'),
+    m('foyer', flag('sl_mask_open'), looted('hs_u_mask_cab', 'face_red'), '脸谱铜箱开了，红脸谱还露在里面。', '空手点门厅北墙的脸谱符锁铜箱，收走 ▼ 红脸谱。', '点 hs_u_mask_cab 领走 face_red。'),
+    m('foyer', null, flag('pzDone_su_rings'), '门厅西墙的日晷四环铜台还没归位。', '去门厅西墙左侧（左二）控制台解日晷四环方位机关。', '在 foyer_w 点 hs_f_rings 解开 su_rings 日晷四环。'),
+    m('foyer', flag('pzDone_su_rings'), looted('hs_f_rings', 'blue_glass'), '日晷铜格弹出了蓝玻璃片。', '空手点门厅西墙日晷台上的金色 ▼ 徽章收下蓝玻璃片。', '空手点 hs_f_rings 收下 blue_glass。'),
+    m('foyer', null, flag('pzDone_su_shadow'), '门厅北墙的皮影叠影灯箱是座机关台。', '点门厅北墙中间的皮影叠影控制台，解开叠影机关。', '点 foyer_n 的 hs_a_shadow 解开 su_shadow。'),
+    m('foyer', flag('pzDone_su_shadow'), looted('hs_a_shadow', 'pole'), '叠影灯箱里露出了一根挑影长竿。', '空手点门厅北墙叠影灯箱上的 ▼ 徽章收长竿。', '空手点 hs_a_shadow 收走 pole。'),
+    m('foyer', null, flag('pzDone_su_counter'), '门厅南墙的联动计数齿轮台能吐出钥匙。', '去门厅南墙中央控制台解开联动计数机关，再点 ▼ 收钥匙。', '在 foyer_s 解开 su_counter 并点 hs_u_counter 收下 key_stair。'),
+    m('foyer', looted('hs_u_counter', 'key_stair'), flag('stairUnlocked'), '拿到的铜钥匙能开投影机房东墙的挂锁铁盒。', '从门厅东墙木门去后场，在投影机房东墙找到挂锁铁盒（特写柜）。', '门厅东墙点门进 proj → 去 proj_e 用 key_stair 点挂锁铁盒，或空手进特写选钥匙点柜顶挂锁。'),
+    m('foyer', flag('stairUnlocked'), function (s) { return RL.hasPage(s, 4); }, '挂锁铁盒里的墨脸谱能贴进门厅西墙的石龛。', '在特写里拉开挂锁铁盒拿墨脸谱，去门厅西墙右下墨面纹章石龛贴上，再空手点石龛取残页。', '墨脸谱点 hs_u_face_door（墨脸自动收）→ 空手再点 hs_u_face_door 拿残页四。'),
+    m('foyer', flag('redPuppetMade'), flag('mimePleased'), '红面皮影要献给门厅西墙的白瓷面具哑伶。', '去门厅西墙中间找端白瓷盘的哑伶，选中红面偶点他。', '用 puppet_red 点 hs_a_mime，再空手点一次收铁钩头。'),
+    m('foyer', flag('longHookMade'), flag('pitHooked'), '合好的长柄钩能伸进门厅北墙左下的乐池。', '拿长柄钩点门厅北墙左下的乐池铁栏黑水坑。', '用 long_hook 点 hs_a_pit，再空手点一次收 reel_a。'),
+
+    // ---- proj 本地提示 ----
+    m('proj', null, flag('pzDone_su_weight'), '镜窖南墙的双盘配重天平还没配平。', '点镜窖南墙中央控制台解配重砝码机关。', '在 proj_s 点 hs_c_weight 解开 su_weight。'),
+    m('proj', flag('pzDone_su_weight'), looted('hs_c_weight', 'reel_b'), '天平底座露出了半盘胶片乙。', '空手点镜窖南墙配重天平底座的 ▼ 徽章。', '空手点 hs_c_weight 收 reel_b。'),
+    m('proj', null, flag('pzDone_su_hexbeam'), '镜窖东墙的六方铜镜校准台没调准光路。', '点镜窖东墙中央的铜镜校准控制台解六方铜镜阵。', '在 proj_e 点 hs_p_hexbeam 解开 su_hexbeam。'),
+    m('proj', flag('pzDone_su_hexbeam'), looted('hs_p_hexbeam', 'brass_rim'), '铜镜校准台松脱了一只黄铜镜框。', '空手点校准台上的 ▼ 徽章收下黄铜镜框。', '空手点 hs_p_hexbeam 收 brass_rim。'),
+    m('proj', flag('reelFullMade'), flag('filmDeveloped'), '拼好的完整母片要泡进显影液槽。', '把完整母片拿给镜窖东墙左侧的暗红显影液长槽。', '在 proj_e 用 reel_full 点 hs_c_bath 得显影母片。'),
+    m('proj', flag('filmDeveloped'), flag('filmLoaded'), '显影好的母片该装上大盘放映机了。', '去镜窖东墙左侧大盘放映机，用显影母片点它装入片门。', '用 reel_dev 点 hs_p_projector。'),
+    m('proj', flag('filmLoaded'), flag('projOn'), '母片装好了，空手点放映机开机投影。', '确认六方铜镜校准台已解，空手再点一次大盘放映机。', '空手点 hs_p_projector 让光束亮起（projOn）。'),
+    m('proj', null, flag('pzDone_su_rule'), '镜窖北墙的线影窗花锁台守着黑胶片匣。', '点镜窖北墙中央偏右控制台解开线影锁。', '在 proj_n 点 hs_m_rule 解开 su_rule。'),
+    m('proj', flag('latticeOpen'), looted('hs_m_rule', 'black_box'), '线影台暗舱升起了黑胶片匣。', '空手点线影台座上的 ▼ 徽章收黑胶片匣。', '空手点 hs_m_rule 收 black_box。'),
+    m('proj', looted('hs_m_rule', 'black_box'), flag('blackBoxOnAltar'), '黑胶片匣该供上镜窖北墙的黑丝绒祭台。', '去镜窖北墙左侧黑丝绒祭台，用黑胶片匣点它。', '用 black_box 点 hs_m_altar 安放。'),
+    m('proj', null, flag('sl_mirror_open'), '镜窖北墙右下的星符铜柜藏着一张残页。', '看铜柜顶部小铜牌上的三枚符号，点开柜身拨成同序。', 'sl_mirror 依次拨菱形、三角、波纹，点钥匙直接得残页五。'),
+    m('proj', flag('lensUnlocked'), flag('sealPlaced'), '镜窖北墙底片铁架在灵视下藏着秘印。', '开灵视空手点底片铁架让秘印露出，再空手点 ▼ 收走，拿秘印点黑丝绒祭台。', 'lens on → hs_m_negative（露秘印）→ hs_m_negative（收秘印）→ lens off → 用 true_seal 点 hs_m_altar。'),
+
+    // ---- 贯穿主线 any 主链（按推进顺序） ----
+    m('any', null, flag('dl_ticket_open'), '先数票根圆孔，开票房铁盒。', '门厅北墙右上有三排打孔圆孔，从左到右数个数。', '去门厅东墙点票房铁盒（hs_f_box），密码是 4、8、1。'),
+    m('any', flag('dl_ticket_open'), looted('hs_f_box', 'knife'), '票房铁盒开了，收走里面的刻刀。', '空手点门厅东墙票房收银铁盒的 ▼ 物件。', '空手点 hs_f_box 收下 knife。'),
+    m('any', looted('hs_f_box', 'knife'), flag('puppetCarved'), '白坯皮影在门厅北墙的皮影道具柜里。', '进皮影道具柜特写拿上格白坯，在右侧背包里和刻刀组合。', 'cuEnter cab_puppet → 拉开 d0 拿 puppet_blank → comb(puppet_blank, knife)。'),
+    m('any', flag('puppetCarved'), looted('hs_u_mask_cab', 'face_red'), '素刻皮影还缺一张红脸谱。', '按门厅北墙牛皮横幅的月、眼、日顺序开脸谱符锁，再点铜箱收红脸。', 'sl_mask 拨 moon/eye/sun 后，空手点 hs_u_mask_cab 收 face_red。'),
+    m('any', looted('hs_u_mask_cab', 'face_red'), flag('redPuppetMade'), '把红脸谱给素刻皮影换上脸。', '在右侧背包点素刻皮影，再点红脸谱组合。', 'comb(puppet_carved, face_red) 得红面偶。'),
+    m('any', flag('redPuppetMade'), function (s) { return s.flags.mimePleased && !!s.flags.looted_hs_a_mime_hook_head; }, '红面偶能换哑伶盘下的铁钩头。', '去门厅西墙找白瓷面具哑伶：先用红面偶点他，再空手点 ▼ 收铁钩。', 'hs(hs_a_mime, puppet_red) → hs(hs_a_mime) 收 hook_head。'),
+    m('any', looted('hs_a_mime', 'hook_head'), flag('pitHooked'), '长竹竿在门厅北墙的叠影灯箱里。', '解叠影灯箱机关收长竿，和铁钩头合成长柄钩去钓乐池。', '解 su_shadow 收 pole → comb(pole, hook_head) → 用 long_hook 点 hs_a_pit。'),
+    m('any', flag('pitHooked'), looted('hs_a_pit', 'reel_a'), '胶片甲已经吊出乐池水面了。', '空手点门厅北墙乐池铁栏缺口处的 ▼ 徽章。', '空手点 hs_a_pit 收 reel_a。'),
+    m('any', null, looted('hs_f_rings', 'blue_glass'), '日晷四环台能给出蓝玻璃片。', '去门厅西墙解日晷四环机关并点 ▼ 收蓝玻片。', '在 foyer_w 解 su_rings 再点 hs_f_rings。'),
+    m('any', null, looted('hs_c_weight', 'reel_b'), '配重天平里藏着另一半胶片乙。', '穿门去后场（镜窖）南墙解双盘配重天平，再点 ▼ 收胶片乙。', '门厅东墙 door_to_back → 落 proj_w → face proj_s 解 su_weight 并收 reel_b。'),
+    m('any', looted('hs_f_rings', 'blue_glass'), flag('lensUnlocked'), '蓝玻璃片还需要一只黄铜镜框。', '黄铜镜框在镜窖东墙的六方铜镜校准台：解开后点 ▼ 收，再与蓝玻片组合。', '去 proj_e 解 su_hexbeam 收 brass_rim → comb(brass_rim, blue_glass) 得蓝滤光镜。'),
+    m('any', flag('lensUnlocked'), flag('stairUnlocked'), '门厅南墙计数台给的铜钥能开挂锁铁盒。', '拿计数台铜钥去投影机房东墙开挂锁铁盒（特写里选钥匙点挂锁），拉开拿墨脸谱。', '解 su_counter 收 key_stair → 在 proj_e 用 key_stair 点 cab_stair_box 或特写解锁后拿 face_ink。'),
+    m('any', flag('stairUnlocked'), function (s) { return RL.hasPage(s, 4); }, '墨脸谱贴石龛能换出残页四。', '挂锁铁盒里拿墨脸谱，回门厅西墙右下墨面石龛贴上再空手点。', 'face_ink 点 hs_u_face_door → 再空手点一次拿第 4 页。'),
+    m('any', function (s) { return s.flags.looted_hs_a_pit_reel_a && s.flags.looted_hs_c_weight_reel_b; }, flag('filmDeveloped'), '胶片甲乙都在手上了，拼起来去显影。', '背包里组合两盘胶片得完整母片，拿去镜窖东墙显影液槽浸泡。', 'comb(reel_a, reel_b) → 用 reel_full 点 hs_c_bath。'),
+    m('any', flag('filmDeveloped'), flag('projOn'), '把显影母片装上大盘放映机点亮投影。', '在镜窖东墙先用 reel_dev 点大盘放映机装片，再空手点一次开机（需先解铜镜校准台）。', '先确保 su_hexbeam 已解（beamAligned），再 hs(hs_p_projector, reel_dev) → hs(hs_p_projector)。'),
+    m('any', null, looted('hs_m_rule', 'black_box'), '黑胶片匣在镜窖北墙的线影窗花锁台里。', '去镜窖北墙解线影锁台，再点台座 ▼ 收黑匣。', '在 proj_n 解 su_rule 后空手点 hs_m_rule 收 black_box。'),
+    m('any', looted('hs_m_rule', 'black_box'), flag('blackBoxOnAltar'), '把黑胶片匣供到黑丝绒祭台上。', '选中黑胶片匣，点镜窖北墙左侧的黑丝绒祭台。', 'hs(hs_m_altar, black_box)。'),
+    m('any', null, flag('sl_mirror_open'), '星符铜柜里收着残页五。', '在镜窖北墙右下看铜柜顶牌三符号，开星符铜锁直接拿残页五。', '点 hs_m_coffer 打开 sl_mirror 并解开。'),
+    m('any', flag('lensUnlocked'), function (s) { return s.flags.looted_hs_m_negative_true_seal; }, '蓝滤光能照出底片铁架夹层的秘印。', '在镜窖北墙开灵视，空手点底片铁架一次露出秘印，再空手点 ▼ 收走。', 'lens on → hs(hs_m_negative) → hs(hs_m_negative) → lens off。'),
+    m('any', looted('hs_m_negative', 'true_seal'), flag('sealPlaced'), '真底秘印该供上祭台。', '选中背包里的真底秘印，点镜窖北墙的黑丝绒祭台。', 'hs(hs_m_altar, true_seal)。'),
+    m('any', function (s) { return s.flags.blackBoxOnAltar && s.flags.projOn && all6(s); }, flag('endingSeen_normal'), '六座机关、黑匣、投影都齐了，先点「散场」。', '空手点镜窖北墙黑丝绒祭台打开面板，选普通结局「散场」，结算卡点「回到门前」。', 'hs(hs_m_altar) → confirmEnd normal → 结算卡点「回到门前」（归真必须先散场回来做仪式）。'),
+    m('any', flag('afterSeal'), function (s) { return s.flags.looted_hs_m_altar_ash_reel || s.flags.ashSoaked; }, '回来后的祭台台阶上多了一卷余烬胶片。', '空手点镜窖北墙黑丝绒祭台，收走祭台上的 ▼ 余烬胶片。', '当前就在 proj_n 时直接 hs(hs_m_altar) 领走 ash_reel。'),
+    m('any', flag('afterSeal'), flag('ashSoaked'), '余烬胶片要泡进显影液槽洗出残帧。', '把余烬胶片拿到镜窖东墙的暗红显影液槽浸泡。', '去 proj_e 用 ash_reel 点 hs_c_bath。'),
+    m('any', flag('ashSoaked'), function (s) { return s.flags.looted_hs_c_bath_burn_frame || s.flags.afterFilmShown; }, '药液里浮出了透光的残帧。', '空手点显影液槽的 ▼ 徽章收走透光残帧。', '在 proj_e 空手点 hs_c_bath 收 burn_frame。'),
+    m('any', function (s) { return s.flags.ashSoaked && (s.flags.looted_hs_c_bath_burn_frame || s.flags.afterFilmShown); }, flag('afterFilmShown'), '把透光残帧装进大盘放映机放出真相。', '在镜窖东墙用透光残帧点大盘放映机。', '在 proj_e 用 burn_frame 点 hs_p_projector（afterFilmShown=true）。'),
+    m('any', function (s) { return s.flags.afterFilmShown && s.flags.afterSeal; }, flag('endingSeen_true'), '封后仪式已完成，核对清单开「归真」。', '回镜窖北墙祭台点开面板切「归真」标签：若秘印或残页未齐按清单补齐，全绿即可开。', '条件：先散场回来 + 残帧放映 + 5 残页 + 真底秘印供台；全齐后点「归真」。')
+  ];
+
+  // 普通结局后点「回到门前」才触发：祭台露出余烬胶片
+  RL.ON_RETURN_ENDING_GAME = function (s) {
+    s.flags.afterSeal = true;
+    RL.revealLoot(s, 'hs_m_altar', ['ash_reel']);
+  };
+  RL.ON_RETURN_ENDING_LINES = function (s) {
+    if (s.flags.afterFilmShown) return [{ who: 'narr', text: '幕布上的残影终于完整。' }];
+    return [
+      { who: 'narr', text: '散场的锣响过了，祭台上却多了一卷胶片。' },
+      { who: 'narr', text: '余烬胶片还没烧透。' }
+    ];
+  };
+
   RL.ENDING_CHECK = function (s, which) {
-    var allPz = pzCount(s) === 6;
-    var base = allPz && !!s.flags.blackBoxOnAltar && !!s.flags.projOn;
-    if (which === 'true') return { ok: !!(base && s.pages.length >= 5 && s.flags.sealPlaced) };
+    var base = all6(s) && !!s.flags.blackBoxOnAltar && !!s.flags.projOn;
+    if (which === 'true') {
+      return { ok: !!(base && s.flags.afterSeal && s.flags.afterFilmShown && s.pages.length >= 5 && s.flags.sealPlaced) };
+    }
     return { ok: base };
   };
 
-  function ic(paths, num) {
-    return '<span style="display:inline-flex;align-items:center;gap:10px"><svg viewBox="0 0 40 40" width="30" height="30" xmlns="http://www.w3.org/2000/svg">' + paths + '</svg><span style="font-family:Georgia,serif;font-size:19px;color:#f0dcaa">' + num + '</span></span>';
-  }
   RL.endingRequirements = function (s, which) {
-    var pz = pzCount(s), all6 = pz === 6;
-    var r1 = ic('<rect x="6" y="14" width="28" height="20" rx="3" fill="#2c3732" stroke="#c99a4b" stroke-width="2.5"/><circle cx="14" cy="11" r="4" fill="#d4a24e"/><circle cx="26" cy="11" r="4" fill="#d4a24e"/>', pz + '/6');
-    var r2 = ic('<rect x="6" y="14" width="28" height="20" rx="2" fill="#1f1b22" stroke="#e0b45c" stroke-width="2.5"/><path d="M6 20 L34 20" stroke="#e0b45c" stroke-width="2"/>', s.flags.blackBoxOnAltar ? '1/1' : '0/1');
-    var r3 = ic('<polygon points="8,10 32,10 28,32 12,32" fill="#b33124" stroke="#f0cf7c" stroke-width="2.5"/><polygon points="20,15 27,26 13,26" fill="#1a1209"/>', s.flags.projOn ? '1/1' : '0/1');
-    if (which === 'true') {
-      var r4 = ic('<rect x="8" y="5" width="24" height="30" rx="2" fill="#e8dab6" stroke="#c99a4b" stroke-width="2"/><line x1="13" y1="13" x2="27" y2="13" stroke="#8a241a" stroke-width="2.5"/><line x1="13" y1="20" x2="27" y2="20" stroke="#8a241a" stroke-width="2.5"/>', s.pages.length + '/5');
-      var r5 = ic('<circle cx="20" cy="20" r="13" fill="#2c8fd6" fill-opacity=".5" stroke="#7ce4ff" stroke-width="3"/><polygon points="20,12 28,26 12,26" fill="#e0b45c"/>', s.flags.sealPlaced ? '1/1' : '0/1');
-      var rAlt = ic('<rect x="5" y="16" width="14" height="16" rx="2" fill="#1f1b22" stroke="#e0b45c" stroke-width="2"/><polygon points="30,12 36,24 24,24" fill="#b33124" stroke="#f0cf7c" stroke-width="1.8"/>', ((s.flags.blackBoxOnAltar ? 1 : 0) + (s.flags.projOn ? 1 : 0)) + '/2');
+    function row(ic, lbl, num, ok) {
+      return { html: ic + '<span class="end-lbl">' + lbl + '</span>' + (num ? '<span class="end-num">' + num + '</span>' : ''), ok: !!ok };
+    }
+    var gearIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="12" fill="#c99a4b" stroke="#1d1407" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#1d1407"/></svg>';
+    var boxIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="13" width="28" height="21" rx="2" fill="#201c24" stroke="#e0b45c" stroke-width="2.5"/><rect x="5" y="9" width="30" height="6" rx="1" fill="#2f2a36" stroke="#e0b45c" stroke-width="2"/></svg>';
+    var projIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="13" r="7" fill="none" stroke="#e0b45c" stroke-width="2.5"/><rect x="7" y="21" width="19" height="13" rx="2" fill="#2c3732" stroke="#e0b45c" stroke-width="2.5"/><polygon points="26,23 38,18 38,34 26,31" fill="#fff3c4" opacity=".85"/></svg>';
+    if (which !== 'true') {
+      var n = pzCount(s);
       return [
-        { html: r1, ok: all6 },
-        { html: rAlt, ok: !!(s.flags.blackBoxOnAltar && s.flags.projOn) },
-        { html: r4, ok: s.pages.length >= 5 },
-        { html: r5, ok: !!s.flags.sealPlaced }
+        row(gearIc, '六座机关', n + '/6', n === 6),
+        row(boxIc, '黑胶片匣供台', s.flags.blackBoxOnAltar ? '1/1' : '', !!s.flags.blackBoxOnAltar),
+        row(projIc, '舞台投影亮起', '', !!s.flags.projOn)
       ];
     }
+    var loopIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="12" fill="none" stroke="#f0cf7c" stroke-width="3"/><polygon points="33,20 24,14 24,26" fill="#f0cf7c"/></svg>';
+    var filmIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="9" width="28" height="22" rx="2" fill="#2a1e15" stroke="#f0cf7c" stroke-width="2.5"/><rect x="12" y="13" width="16" height="14" fill="#fff3c4"/><polygon points="20,15 25,23 15,23" fill="#2c8fd6"/></svg>';
+    var pageIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="5" width="22" height="30" rx="2" fill="#efe3c2" stroke="#3b2b14" stroke-width="2.5"/><line x1="14" y1="13" x2="26" y2="13" stroke="#8a241a" stroke-width="2.5"/><line x1="14" y1="20" x2="26" y2="20" stroke="#8a241a" stroke-width="2.5"/></svg>';
+    var sealIc = '<svg viewBox="0 0 40 40" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#8a241a" stroke="#e8bd62" stroke-width="3"/><polygon points="20,11 28,25 12,25" fill="#7ce4ff"/></svg>';
+    var pN = s.pages.length;
     return [
-      { html: r1, ok: all6 },
-      { html: r2, ok: !!s.flags.blackBoxOnAltar },
-      { html: r3, ok: !!s.flags.projOn }
+      row(loopIc, '先散场并回来一次', '', !!s.flags.afterSeal),
+      row(filmIc, '显影残帧已放映', '', !!s.flags.afterFilmShown),
+      row(pageIc, '五张残页', pN + '/5', pN >= 5),
+      row(sealIc, '真底秘印供台', '', !!s.flags.sealPlaced)
     ];
   };
 
   RL.getObjectiveCustom = function (s) {
-    if (!s.flags.dl_ticket_open) return '查票根，开票房铁盒';
-    if (!s.flags.lensUnlocked) return '解日晷与铜镜，制蓝滤光镜';
-    if (!s.flags.dl_cut_open) return '蓝镜照南墙，开剪接室门';
-    if (!s.flags.projOn) return '拼母片、显影、装放映机';
-    if (!s.flags.blackBoxOnAltar) return '解线影锁，黑匣供上祭台';
-    if (s.pages.length < 5 || !s.flags.sealPlaced) return '可启普通结局；或寻真底秘印';
-    return '四相石门已开，去开启结局';
+    if (s.flags.afterSeal) {
+      if (!s.flags.ashSoaked) return '祭坛取烬片泡显影';
+      if (!s.flags.afterFilmShown) return '残帧装进放映机';
+      if (s.pages.length < 5 || !s.flags.sealPlaced) return '集残页供秘印';
+      return '回祭坛点「归真」';
+    }
+    if (!s.flags.dl_ticket_open) return '数票孔开票房锁';
+    if (!s.flags.lensUnlocked) return '制蓝滤光镜';
+    if (!s.flags.filmDeveloped) return '拼母片泡显影液';
+    if (!s.flags.projOn) return '装母片开投影';
+    if (!s.flags.blackBoxOnAltar) return '黑匣供上祭台';
+    if (s.pages.length < 5 || !s.flags.sealPlaced) return '集残页供秘印';
+    return '去祭坛先「散场」';
   };
-
-  RL.INTRO_LINES = [
-    { who: 'narr', text: '夏。日头白得发狠。' },
-    { who: 'narr', text: '戏院的红幕自己开了。' },
-    { who: 'narr', text: '台上没人，影子已满座。' }
-  ];
 })(typeof window !== 'undefined' ? window : globalThis);

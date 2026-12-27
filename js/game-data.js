@@ -1,13 +1,25 @@
-/* 夏相《影戏院》静态数据表：道具、视角环、热点表、锁、残页、结局元数据 */
+/* 夏相《影戏院》特写版静态数据表：2 房 × 4 面 = 8 视角、右侧竖背包、8 特写柜、锁、残页与结局元数据 */
 (function (root) {
   'use strict';
-  var RL = root.RL;
+  var RL = root.RL = root.RL || {};
 
   RL.GAME_ID = 'summer-theatre';
-  RL.SAVE_KEY = 'quad_save_summer_theatre_v1';
+  RL.SAVE_KEY = 'quad_save_summer_theatre_v2';
   RL.LENS_ITEM = 'blue_lens';
   RL.START_SCENE = 'foyer';
   RL.START_VIEW = 'foyer_n';
+  RL.START_ITEMS = [];
+  RL.UI_CFG = { verticalInventory: true, invPerCol: 6, closeUp: true, holdMs: 650, compass: true };
+  RL.DESIGN_TARGET = { minViews: 8, minRooms: 2 };
+
+  RL.SLOT_RECTS = {
+    A: [80, 236, 184, 350],
+    B: [286, 90, 210, 172],
+    C: [286, 290, 210, 296],
+    D: [522, 270, 250, 316],
+    E: [798, 90, 222, 164],
+    F: [798, 278, 222, 308]
+  };
 
   RL.ITEMS = {
     blue_glass: { name: '蓝玻璃片', short: '蓝玻片', desc: '与黄铜镜框合成滤光镜', back: '像把湖水冻成了一块冰。' },
@@ -22,108 +34,147 @@
     pole: { name: '挑影长竿', short: '长竹竿', desc: '可与铁钩头合成钩杆', back: '操偶师挑灯影用的老竹竿。' },
     hook_head: { name: '铁钩头', short: '铁钩头', desc: '能与长竹竿绑成长钩', back: '钩尖磨得很亮。' },
     long_hook: { name: '长柄钩', short: '长柄钩', desc: '伸进乐池勾出沉底物', back: '够得着深坑底下的东西。' },
-    key_stair: { name: '暗梯铜钥', short: '铜钥匙', desc: '开舞台侧暗梯铜锁', back: '钥匙柄刻着四级台阶。' },
+    key_stair: { name: '暗梯铜钥', short: '铜钥匙', desc: '开挂锁铁盒铜锁（特写里点锁）', back: '钥匙柄刻着四级台阶。' },
     reel_a: { name: '半盘胶片甲', short: '半片甲', desc: '半盘胶片可与乙盘拼接', back: '断口在第三十六格。' },
     reel_b: { name: '半盘胶片乙', short: '半片乙', desc: '半盘胶片可与甲盘拼接', back: '齿孔上还沾着显影盐。' },
-    reel_full: { name: '完整母片', short: '母片', desc: '需到剪接室显影液浸泡', back: '接好了，但画面还没显出来。' },
-    reel_dev: { name: '显影母片', short: '显影片', desc: '装进放映机房大盘机', back: '每一格里都是同一个影子。' },
+    reel_full: { name: '完整母片', short: '母片', desc: '需到显影液槽浸泡显影', back: '接好了，但画面还没显出来。' },
+    reel_dev: { name: '显影母片', short: '显影片', desc: '装进大盘放映机', back: '每一格里都是同一个影子。' },
     black_box: { name: '黑胶片匣', short: '黑漆匣', desc: '供上镜窖黑丝绒祭台', back: '沉得像装了一整段黑夜。' },
-    true_seal: { name: '真底秘印', short: '秘印', desc: '嵌上祭台开启真结局', back: '只在蓝玻璃后睁眼的东西。' }
+    true_seal: { name: '真底秘印', short: '秘印', desc: '嵌上祭台开启归真之路', back: '只在蓝玻璃后睁眼的东西。' },
+    ash_reel: { name: '余烬胶片', short: '烬片', desc: '泡进显影液槽洗出残帧' },
+    burn_frame: { name: '透光残帧', short: '残帧', desc: '装进大盘放映机放出真相' }
   };
 
-  RL.PERMANENT_TOOLS = [{ id: RL.LENS_ITEM, flag: 'lensUnlocked', noteId: 'lens_note' }];
+  RL.PERMANENT_TOOLS = [{ id: 'blue_lens', flag: 'lensUnlocked', noteId: 'lens_note' }];
 
-  var rooms = [
-    ['foyer', '剧院门厅'], ['aud', '观众大厅'], ['proj', '放映机房'],
-    ['cut', '剪接室'], ['puppet', '皮影工坊'], ['mirror', '镜窖祭台']
+  // 两房：foyer 门厅剧场（暖红丝绒），proj 镜窖后场（冷青机房釉砖）
+  var roomSpec = [
+    { room: 'foyer', prefix: 'foyer', roomName: '门厅剧场', dot: '#e3a857' },
+    { room: 'proj', prefix: 'proj', roomName: '镜窖后场', dot: '#6fd8ea' }
   ];
-  var dirs = [['n', '·北'], ['e', '·东'], ['s', '·南'], ['w', '·西']];
-  RL.VIEWS = {}; RL.VIEW_DEFAULT = {};
-  rooms.forEach(function (r) {
-    RL.VIEW_DEFAULT[r[0]] = r[0] + '_n';
-    dirs.forEach(function (d, i) {
-      var prev = dirs[(i + 3) % 4][0], next = dirs[(i + 1) % 4][0];
-      RL.VIEWS[r[0] + '_' + d[0]] = {
-        room: r[0], title: r[1] + d[1],
-        left: r[0] + '_' + prev, right: r[0] + '_' + next
+  var dirCN = { n: '北', e: '东', s: '南', w: '西' };
+  var hsTable = {
+    foyer_n: ['hs_a_pit', 'hs_mask_banner', 'cab_puppet', 'hs_a_shadow', 'hs_ticket_holes', 'hs_u_mask_cab'],
+    foyer_e: ['door_to_back', 'hs_f_playbill', 'hs_f_box', 'cab_poster', 'hs_f_mirror_e', 'hs_a_seat'],
+    foyer_s: ['hs_f_drape', 'hs_f_notice', 'cab_prop', 'hs_u_counter', 'hs_f_coat', 'cab_rope'],
+    foyer_w: ['cab_usher', 'hs_a_gramophone', 'hs_f_rings', 'hs_a_mime', 'hs_blue_clue', 'hs_u_face_door'],
+    proj_n: ['cab_mirror_cab', 'hs_m_negative', 'hs_m_altar', 'hs_m_rule', 'hs_code_682', 'hs_m_coffer'],
+    proj_e: ['hs_p_projector', 'cab_film_tin', 'hs_c_bath', 'hs_p_hexbeam', 'hs_p_lamp', 'cab_stair_box'],
+    proj_s: ['hs_c_table', 'hs_c_frames', 'hs_c_splicer', 'hs_c_weight', 'hs_program_board', 'hs_c_barrel'],
+    proj_w: ['door_to_foyer', 'hs_p_gauge', 'hs_film_archive', 'hs_p_bench', 'hs_lens_mural', 'hs_p_valve']
+  };
+  RL.VIEWS = {}; RL.VIEW_DEFAULT = { foyer: 'foyer_n', proj: 'proj_w' }; RL.VIEW_HS = {};
+  roomSpec.forEach(function (rs) {
+    var order = ['n', 'e', 's', 'w'];
+    order.forEach(function (d, i) {
+      var id = rs.prefix + '_' + d;
+      RL.VIEWS[id] = {
+        room: rs.room,
+        title: rs.roomName + ' · ' + dirCN[d],
+        dir: d, roomDot: rs.dot,
+        left: rs.prefix + '_' + order[(i + 3) % 4],
+        right: rs.prefix + '_' + order[(i + 1) % 4]
       };
+      RL.VIEW_HS[id] = hsTable[id].slice();
     });
   });
 
-  RL.VIEW_HS = {
-    foyer_n: ['hs_f_to_aud', 'hs_f_playbill', 'hs_f_rings', 'hs_f_tube', 'hs_f_to_cut'],
-    foyer_e: ['hs_f_cabinet', 'hs_f_box', 'hs_f_mirror_e'],
-    foyer_s: ['hs_f_drape', 'hs_f_table', 'hs_f_coat'],
-    foyer_w: ['hs_f_niche', 'hs_f_notice', 'hs_f_crates'],
-    aud_n: ['hs_a_stage_stair', 'hs_a_pit', 'hs_a_shadow'],
-    aud_e: ['hs_a_bench_e', 'hs_a_usher_e', 'hs_a_to_proj'],
-    aud_s: ['hs_a_to_foyer', 'hs_a_seat', 'hs_a_mime', 'hs_a_poster_back'],
-    aud_w: ['hs_a_program', 'hs_a_bench_w', 'hs_a_gramophone'],
-    proj_n: ['hs_p_cans', 'hs_p_hexbeam', 'hs_p_reel_shelf'],
-    proj_e: ['hs_p_bench', 'hs_p_projector', 'hs_p_lamp'],
-    proj_s: ['hs_p_to_aud', 'hs_p_desk', 'hs_p_valve'],
-    proj_w: ['hs_p_film_rack', 'hs_p_gauge', 'hs_p_to_mirror'],
-    cut_n: ['hs_c_bath', 'hs_c_weight', 'hs_c_shelf'],
-    cut_e: ['hs_c_table', 'hs_c_bins', 'hs_c_to_puppet'],
-    cut_s: ['hs_c_to_foyer', 'hs_c_splicer', 'hs_c_barrel'],
-    cut_w: ['hs_c_frames', 'hs_c_cabinet', 'hs_c_bottles'],
-    puppet_n: ['hs_u_blank', 'hs_u_counter', 'hs_u_wall_puppets'],
-    puppet_e: ['hs_u_ink_face', 'hs_u_face_door', 'hs_u_tools'],
-    puppet_s: ['hs_u_to_cut', 'hs_u_dye_bench', 'hs_u_fan'],
-    puppet_w: ['hs_u_leather', 'hs_u_mask_cab', 'hs_u_to_mirror'],
-    mirror_n: ['hs_m_altar', 'hs_m_rule', 'hs_m_negative', 'hs_m_gate'],
-    mirror_e: ['hs_m_to_puppet', 'hs_m_mirror_e', 'hs_m_coffer'],
-    mirror_s: ['hs_m_to_proj', 'hs_m_mirror_s', 'hs_m_basin'],
-    mirror_w: ['hs_m_mirror_b', 'hs_m_mirror_w', 'hs_m_to_aud']
+  function twoDrawers(items0, pages0, items1, pages1) {
+    return [
+      { key: 'd0', kind: 'drawer', rect: [392, 172, 496, 108], pullDy: 20, items: items0 || [], pages: pages0 || [] },
+      { key: 'd1', kind: 'drawer', rect: [392, 342, 496, 108], pullDy: 20, items: items1 || [], pages: pages1 || [] }
+    ];
+  }
+  RL.ZOOMABLE = {
+    cab_puppet: {
+      label: '皮影道具柜', color: '#7a4b2a', wall: '#4a1712', box: [356, 108, 568, 400],
+      parts: twoDrawers(['puppet_blank'], [], [], [])
+    },
+    cab_poster: {
+      label: '海报立柜', color: '#6e2a20', wall: '#4a1712', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [1], [], [])
+    },
+    cab_prop: {
+      label: '道具木箱', color: '#5d4128', wall: '#4a1712', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [3], [], [])
+    },
+    cab_rope: {
+      label: '缆绳空箱', color: '#4d3824', wall: '#4a1712', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [], [], [])
+    },
+    cab_usher: {
+      label: '引座员高柜', color: '#5e2620', wall: '#4a1712', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [2], [], [])
+    },
+    cab_mirror_cab: {
+      label: '镜窖高立柜', color: '#3f6c70', wall: '#16383d', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [], [], [])
+    },
+    cab_film_tin: {
+      label: '片盒铁皮壁盒', color: '#4e6b6d', wall: '#16383d', box: [386, 152, 508, 250], legH: 34,
+      parts: [{ key: 'd0', kind: 'drawer', rect: [424, 212, 432, 108], pullDy: 20, items: [], pages: [] }]
+    },
+    cab_stair_box: {
+      label: '挂锁铁盒', color: '#3d4c4f', wall: '#16383d', box: [356, 108, 568, 400],
+      lockFlag: 'stairUnlocked', itemUnlock: { item: 'key_stair', flag: 'stairUnlocked' },
+      parts: twoDrawers(['face_ink'], [], [], [])
+    }
   };
 
   RL.LOOT_PLACE = {
-    hs_f_rings: '日晷天窗铜盘',
-    hs_f_box: '票房收银铁盒',
+    hs_a_pit: '乐池铁栏缺口',
     hs_a_shadow: '皮影叠影灯箱',
-    hs_a_mime: '哑伶的白瓷盘',
-    hs_a_pit: '乐池铁栏杆缺口',
-    hs_p_hexbeam: '铜镜分光校准台',
-    hs_c_weight: '配重天平底座',
-    hs_u_counter: '联动计数齿轮柜',
-    hs_u_mask_cab: '脸谱符印抽屉柜',
-    hs_m_rule: '线影窗花锁台座',
-    hs_m_negative: '祭台侧底片铁架'
+    hs_f_box: '票房收银铁盒',
+    hs_u_mask_cab: '脸谱符锁铜箱',
+    hs_u_counter: '联动计数齿轮台',
+    hs_f_rings: '日晷四环铜台',
+    hs_a_mime: '哑伶白瓷盘',
+    hs_m_rule: '线影窗花锁台',
+    hs_m_negative: '镜窖底片铁架',
+    hs_m_altar: '黑丝绒祭台',
+    hs_c_bath: '剪接显影液槽',
+    hs_p_hexbeam: '六方铜镜校准台',
+    hs_c_weight: '双盘配重天平'
   };
 
   RL.TOOL_RULES = {
     knife: function (s) { return !!s.flags.puppetCarved; },
     face_ink: function (s) { return !!s.flags.inkDoorOpen; },
-    long_hook: function (s) { return !!s.flags.pitHooked; },
-    key_stair: function (s) { return !!s.flags.stairUnlocked; }
+    long_hook: function (s) { return !!s.flags.pitHooked; }
   };
 
   RL.DLOCKS = {
     dl_ticket: {
       title: '票房铜锁', len: 3, answer: [4, 8, 1], flag: 'dl_ticket_open',
       revealHs: 'hs_f_box', revealItems: ['knife'], initDigits: [0, 0, 0],
-      hints: ['票箱旁的墙上挂着一排打孔票根。', '数票根上三格圆孔的个数，从左到右。', '圆孔数是 4、8、1。']
-    },
-    dl_cut: {
-      title: '剪接门锁', len: 3, answer: [3, 1, 5], flag: 'dl_cut_open',
-      initDigits: [0, 0, 0],
-      hints: ['锁盘上有蓝色镀层，普通光下看不清字。', '戴上蓝滤光镜开灵视，看门厅南墙（背墙）浮出的荧光数。', '蓝荧光写的是 3、1、5。']
+      hints: [
+        '密码是门厅北墙右上那三排打孔票根的圆孔数。',
+        '去门厅北墙右上找三排圆孔，从左到右数每排几个孔。',
+        '三排孔数是 4、8、1。'
+      ]
     }
   };
-
   RL.SLOCKS = {
     sl_mask: {
       title: '脸谱符锁', symbols: ['moon', 'eye', 'sun', 'wave'], answer: ['moon', 'eye', 'sun'],
       flag: 'sl_mask_open', revealHs: 'hs_u_mask_cab', revealItems: ['face_red'], initVals: ['wave', 'wave', 'wave'],
-      hints: ['工坊西墙挂着一条牛皮横幅，画着三个记号。', '从左往右看横幅：先是月牙，再是眼睛，最后太阳。', '顺序：月亮、眼睛、太阳。']
+      hints: [
+        '看门厅北墙那张牛皮横幅上的三枚符号。',
+        '横幅从左往右画着月牙、眼睛、太阳。',
+        '顺序：月亮、眼睛、太阳。'
+      ]
     },
     sl_mirror: {
       title: '星符铜锁', symbols: ['diamond', 'tri', 'wave', 'star'], answer: ['diamond', 'tri', 'wave'],
       flag: 'sl_mirror_open', initVals: ['star', 'star', 'star'],
-      hints: ['镜柜上方铜牌刻着三个纹章；舞台投影亮起时幕布上也有。', '依次是菱形、三角、波纹。', '顺序：菱形、三角、波纹。'],
+      hints: [
+        '看镜窖北墙右下星符铜柜顶部的小铜牌三符号。',
+        '铜柜正上方铜牌刻着菱形、三角、波纹。',
+        '依次拨成菱形、三角、波纹。'
+      ],
       customSuccess: function (s) {
         s.flags.pg5 = true;
-        var ev = RL.evSay('镜柜暗格弹开，滑出一页薄纸。');
+        var ev = RL.evSay('星符铜柜暗格弹开，滑出一页薄纸。');
         RL.pushPageNote(s, ev, 5);
         return ev;
       }
@@ -163,11 +214,14 @@
     gameKey: 'summer', code: '682', cubeColor: '#46404f', cubeName: '黑方块',
     confirmTitle: '影戏之门', normalLabel: '散场', trueLabel: '归真', backLabel: '再看',
     normalEndTitle: '散场之后', trueEndTitle: '底片背面',
-    normalEndDesc: '戏散了，影子还坐在第一排。', trueEndDesc: '你翻过底片，看见了被剪掉的那一相。',
+    normalEndDesc: '戏散了，影子还坐在第一排。点「回到门前」回剧院看看。',
+    trueEndDesc: '你翻过底片，看见了被剪掉的那一相。',
+    normalNote: '归真须先「散场」：回来后祭坛取余烬胶片，泡显影液再放映。',
+    trueNote: '下面条件全部打勾后，「归真」即点亮可开。',
     codeLabel: '夏相密符', codeTip: '同站下一相自动继承；离线请记下这组三位密符。',
-    otherHint: '集齐五页残页，在蓝滤光下寻得真底秘印，再回祭台可启真结局。',
+    otherHint: '归真须先散场一次，点「回到门前」完成散后仪式再来。',
     portalURL: 'https://cax1602.github.io/four-phases-lake/', portalLabel: '湖之四相总入口',
-    seriesTag: '湖之四相 · 夏相 影戏院', returnView: 'mirror_n',
+    seriesTag: '湖之四相 · 夏相 影戏院', returnView: 'proj_n',
     nextURL: 'https://cax1602.github.io/autumn-abbey/', nextLabel: '下一相 · 沉钟院 ›'
   };
 
@@ -186,11 +240,17 @@
     },
     notice: {
       title: '班规木牌',
-      html: '<p style="margin:6px 0">一、票根孔数即箱码。</p><p style="margin:6px 0">二、白坯刻后配红脸。</p><p style="margin:6px 0">三、蓝镜照门，墨面贴龛。</p>'
+      html: '<p style="margin:6px 0">一、票根孔数即箱码。</p><p style="margin:6px 0">二、白坯刻后配红脸。</p><p style="margin:6px 0">三、蓝镜照影，墨面贴龛。</p>'
     },
     program: {
       title: '后台场记板',
-      html: '<p style="margin:6px 0">日晷出玻片，铜镜出框。</p><p style="margin:6px 0">叠影出长竿，天平出半片。</p><p style="margin:6px 0">红偶换铁钩，长钩钓胶片。</p>'
+      html: '<div style="font-size:15px;line-height:1.8;text-align:center"><p style="margin:6px 0">日晷出蓝玻，铜镜出框；</p><p style="margin:6px 0">叠影出长竿，天平出半片；</p><p style="margin:6px 0">红偶换铁钩，长钩钓沉片。</p></div>'
     }
   };
+
+  RL.INTRO_LINES = [
+    { who: 'narr', text: '夏。日头白得发狠。' },
+    { who: 'narr', text: '戏院的红幕自己开了。' },
+    { who: 'narr', text: '台上没人，影子已满座。' }
+  ];
 })(typeof window !== 'undefined' ? window : globalThis);

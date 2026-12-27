@@ -1,228 +1,236 @@
-/* 夏相《影戏院》美术 r1：剧院门厅 foyer（4 视角）与观众大厅 aud（4 视角） */
+/* 夏相《影戏院》特写版美术 R1：门厅剧场 foyer 四面（红丝绒暖金 + 木柜抽屉拉手特写柜） */
 (function (root) {
   'use strict';
-  var Art = root.Art, SP = Art.SP, G = Art.G, S = G.S;
-  Art.SCENES = Art.SCENES || {};
-  var hs = function (id, inner, r) { return Art.hs(id, inner, r); };
+  var Art = root.Art, G = Art.G, SP = Art.SP, S = G.S;
+  function hs(id, inner, slot) { return Art.hs(id, inner, S[slot]); }
 
-  G.doorArt = function (cx, label, opt) {
-    opt = opt || {};
-    var o = SP.door(cx, { color: opt.color || '#5a2a1d', roundWin: opt.roundWin || '', knobLeft: opt.knobLeft });
-    if (label) o += Art.brassPlate(cx, opt.roundWin ? 244 : 262, 112, 26, label, 15);
-    return o;
-  };
-  G.padlock = function (cx, cy) {
-    return '<path d="M ' + (cx - 12) + ' ' + (cy - 10) + ' L ' + (cx - 12) + ' ' + (cy - 22) + ' A 12 12 0 0 1 ' + (cx + 12) + ' ' + (cy - 22) + ' L ' + (cx + 12) + ' ' + (cy - 10) + '" fill="none" stroke="#c99a4b" stroke-width="5"/>' +
-      '<rect x="' + (cx - 18) + '" y="' + (cy - 12) + '" width="36" height="34" rx="5" fill="url(#brassG)" stroke="#24180b" stroke-width="3"/><circle cx="' + cx + '" cy="' + (cy - 1) + '" r="4" fill="#24180b"/><rect x="' + (cx - 2) + '" y="' + (cy - 1) + '" width="4" height="10" fill="#24180b"/>';
-  };
-
-  function seatRow(x, y, n, w, col, legH) {
-    var o = '', cw = w / n, lh = legH || 70;
-    for (var i = 0; i < n; i++) {
-      var sx = x + i * cw + 2, sw = cw - 5;
-      o += '<rect x="' + sx + '" y="' + y + '" width="' + sw + '" height="26" rx="5" fill="#5a341c" stroke="#1d1109" stroke-width="2.5"/>';
-      o += '<rect x="' + (sx + 2) + '" y="' + (y + 20) + '" width="' + (sw - 4) + '" height="144" rx="12" fill="' + col + '" stroke="#260b08" stroke-width="3"/><rect x="' + (sx + 10) + '" y="' + (y + 32) + '" width="' + (sw - 20) + '" height="112" rx="9" fill="#000" opacity=".12"/>';
-      o += '<circle cx="' + (sx + sw / 2) + '" cy="' + (y + 48) + '" r="4.5" fill="#d8b46a" stroke="#2b1b0c" stroke-width="1.5"/>';
-      o += '<rect x="' + (sx - 1) + '" y="' + (y + 156) + '" width="' + (sw + 2) + '" height="14" rx="4" fill="#5a341c" stroke="#1d1109" stroke-width="2.5"/>';
-      o += '<rect x="' + (sx + 1) + '" y="' + (y + 168) + '" width="' + (sw - 2) + '" height="32" rx="7" fill="' + col + '" stroke="#260b08" stroke-width="3"/>';
-      o += '<rect x="' + (sx + 6) + '" y="' + (y + 198) + '" width="8" height="' + lh + '" fill="#2b1d12"/><rect x="' + (sx + sw - 14) + '" y="' + (y + 198) + '" width="8" height="' + lh + '" fill="#2b1d12"/>';
-      if (i < n - 1) o += '<rect x="' + (sx + sw - 1) + '" y="' + (y + 146) + '" width="10" height="28" rx="3" fill="#4e301b" stroke="#1d1109" stroke-width="2"/>';
-    }
-    return o;
-  }
-
-  // ================= foyer 剧院门厅 =================
+  // ---------------- foyer_n：乐池坑(A) + 牛皮横幅(B) + 皮影木柜(C) + 叠影台(D) + 票根铜牌(E) + 脸谱符锁铜箱(F) ----------------
   Art.SCENES.foyer_n = function (s) {
-    var o = G.base('#7d6a52', '#66543f', '#3c2318', 101);
-    o += SP.rug(640, 624, 310, 28, '#7d2017');
-    o += SP.window(914, { w: 156, top: 92, sill: 250, view: 'sun', glass: '#efe6cb', far: '#b59d6e', near: '#9a8254', curtain: '#8a241a' });
-    o += G.sunbeams(836, 110, 140);
-    o += SP.table(292, 208, 434) + '<rect x="304" y="348" width="184" height="84" fill="none" stroke="#c99a4b" stroke-width="4"/>';
-    for (var bx = 320; bx <= 476; bx += 26) o += '<line x1="' + bx + '" y1="348" x2="' + bx + '" y2="432" stroke="#c99a4b" stroke-width="4"/>';
-    o += '<path d="M 376 430 A 20 20 0 0 1 416 430 Z" fill="url(#brassG)" stroke="#24180b" stroke-width="2.5"/><rect x="392" y="402" width="8" height="8" fill="#c99a4b"/>';
-    o += '<g stroke="#c99a4b" stroke-width="4" opacity=".8">';
-    for (var a = 0; a < 12; a++) { var an = a * Math.PI / 6; o += '<line x1="' + (662 + Math.cos(an) * 56).toFixed(1) + '" y1="' + (164 + Math.sin(an) * 56).toFixed(1) + '" x2="' + (662 + Math.cos(an) * 70).toFixed(1) + '" y2="' + (164 + Math.sin(an) * 70).toFixed(1) + '"/>'; }
-    o += '</g>' + Art.clockFace(662, 164, 52, 12, 0, { rim: '#8a5a24' });
+    var o = G.baseRoomA(101) + SP.rug(640, 618, 300, 20, '#5e1812');
+    // A 乐池铁栏黑水坑：坑口水面在 y≈490
+    var pit = '<ellipse cx="172" cy="498" rx="86" ry="38" fill="#2b2824" stroke="#120f0c" stroke-width="4"/>';
+    pit += '<ellipse cx="172" cy="492" rx="74" ry="28" fill="#080c0f" stroke="#4a3b28" stroke-width="3"/>';
+    pit += '<ellipse cx="166" cy="494" rx="48" ry="14" fill="none" stroke="#24424e" stroke-width="2" opacity=".6"/>';
+    for (var i = 0; i < 4; i++) {
+      var bx = [102, 126, 218, 242][i];
+      pit += '<rect x="' + (bx - 4) + '" y="326" width="8" height="146" rx="2" fill="#3b4242" stroke="#121616" stroke-width="2"/>';
+    }
+    pit += '<rect x="90" y="316" width="164" height="14" rx="5" fill="url(#brassG)" stroke="#1d1409" stroke-width="3"/>';
+    [102, 126, 218, 242].forEach(function (bx) { pit += '<circle cx="' + bx + '" cy="313" r="6" fill="url(#brassG)" stroke="#1d1409" stroke-width="2"/>'; });
+    o += hs('hs_a_pit', pit, 'A');
 
-    o += hs('hs_f_to_aud', G.doorArt(172, '观众厅', { color: '#5e291c' }), S.A);
-    o += hs('hs_f_playbill', '<rect x="290" y="90" width="212" height="188" fill="#3c2415" stroke="#1c1109" stroke-width="3"/>' + G.poster(396, 184, 190, 172, 0), S.B);
-    var ringsIcon = function (x, y) {
-      var r = '';
-      [40, 31, 22, 13].forEach(function (rad, i) { r += '<circle cx="' + x + '" cy="' + y + '" r="' + rad + '" fill="' + (s.flags.ringsAligned ? 'rgba(90,200,255,.14)' : 'none') + '" stroke="' + (s.flags.ringsAligned ? '#7ce4ff' : '#e0b45c') + '" stroke-width="' + (4 - i * 0.6) + '"/>'; });
-      r += '<polygon points="' + x + ',' + (y - 44) + ' ' + (x + 7) + ',' + (y - 22) + ' ' + (x - 7) + ',' + (y - 22) + '" fill="#f0cf7c" stroke="#1d140a" stroke-width="2"/>' + G.sym('sun', x, y, 22);
-      return r;
-    };
-    o += hs('hs_f_rings', G.stand(662, '#d8a844', ringsIcon, s.flags.pzDone_su_rings), S.D);
-    var tubes = '<rect x="840" y="316" width="158" height="270" fill="#3b2516" stroke="#1a1008" stroke-width="3"/><path d="M 840 316 A 79 26 0 0 1 998 316 Z" fill="#4f3320" stroke="#1a1008" stroke-width="3"/>';
-    [852, 880, 908, 936, 964].forEach(function (tx, i) {
-      var ty = 318 + (i % 3) * 16;
-      tubes += '<rect x="' + tx + '" y="' + ty + '" width="24" height="' + (586 - ty) + '" rx="4" fill="' + (i % 2 ? '#8a241a' : '#6e4a28') + '" stroke="#1d120a" stroke-width="2.5"/><ellipse cx="' + (tx + 12) + '" cy="' + ty + '" rx="12" ry="4" fill="#d8c39a" stroke="#1d120a" stroke-width="2"/><line x1="' + tx + '" y1="' + (ty + 30) + '" x2="' + (tx + 24) + '" y2="' + (ty + 30) + '" stroke="#d8b46a" stroke-width="3"/>';
+    // B 牛皮横幅：月牙 → 眼睛 → 太阳（sl_mask 肉眼可见线索）
+    var bn = '<rect x="292" y="94" width="198" height="12" rx="4" fill="#4a2f18" stroke="#1d1208" stroke-width="3"/>';
+    bn += '<path d="M 298 106 L 484 106 L 478 240 L 391 252 L 304 240 Z" fill="#c9a468" stroke="#3b2412" stroke-width="4"/>';
+    bn += '<path d="M 308 116 L 474 116 L 469 232 L 391 242 L 313 232 Z" fill="none" stroke="#8a5f2e" stroke-width="2" stroke-dasharray="5 4"/>';
+    bn += G.sym('moon', 334, 176, 48) + G.sym('eye', 391, 176, 48) + G.sym('sun', 448, 176, 48);
+    o += hs('hs_mask_banner', bn, 'B');
+
+    // C 皮影木柜（特写柜，2 抽屉拉手，闭合态）
+    var pc = SP.cabinet(298, 322, 186, 262, { rows: 2, col: '#7a4b2a', top: '#9a643a', openRow: -1 });
+    pc += Art.brassPlate(391, 296, 100, 18, '', 12);
+    pc += G.puppet(391, 318, 0.15, { kind: 'blank' });
+    o += hs('cab_puppet', pc, 'C');
+
+    // D Plib su_shadow 控制台
+    o += hs('hs_a_shadow', G.stand(s, 'su_shadow', 'D', '#d4a24e', G.miniPl.su_shadow(!!s.flags.pzDone_su_shadow)), 'D');
+
+    // E 三格打孔票根铜牌：左中右三格圆孔 4、8、1（dl_ticket 肉眼可见线索，纯图形）
+    var tk = '<rect x="806" y="100" width="206" height="146" rx="8" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="4"/>';
+    tk += '<rect x="814" y="108" width="190" height="130" rx="5" fill="none" stroke="#7d5928" stroke-width="2"/>';
+    [846, 909, 972].forEach(function (gx) {
+      tk += '<rect x="' + (gx - 29) + '" y="114" width="58" height="118" rx="4" fill="#e3c37c" stroke="#5d431d" stroke-width="2.5"/>';
+      tk += '<circle cx="' + gx + '" cy="123" r="2.5" fill="#7d5928"/>';
     });
-    if (!s.flags.pg1) tubes += '<polygon points="968,318 988,290 996,322" fill="#efe3c2" stroke="#3b2412" stroke-width="2"/><line x1="974" y1="312" x2="988" y2="304" stroke="#8a241a" stroke-width="2"/>';
-    o += hs('hs_f_tube', tubes, S.F);
-    var cutDoor = G.doorArt(1120, '剪接室', { color: s.flags.dl_cut_open ? '#6e3524' : '#48241a' });
-    cutDoor += '<rect x="1084" y="366" width="72" height="42" rx="5" fill="#232a2c" stroke="#c99a4b" stroke-width="3"/>';
-    var ds = s.flags.dl_cut_open ? [3, 1, 5] : [0, 0, 0];
-    for (var i = 0; i < 3; i++) cutDoor += '<rect x="' + (1089 + i * 22) + '" y="372" width="20" height="30" fill="#e8dcbc" stroke="#1d140b" stroke-width="2"/>' + Art.txt(1099 + i * 22, 394, String(ds[i]), 20, '#23190c', 'font-weight="bold"');
-    cutDoor += '<circle cx="1120" cy="354" r="7" fill="' + (s.flags.dl_cut_open ? '#8ef0a0' : '#4c86a8') + '" stroke="#1b140c" stroke-width="2"/>';
-    o += hs('hs_f_to_cut', cutDoor, S.G);
-    return o;
+    function hole(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="5.2" fill="#4a3416"/><circle cx="' + x + '" cy="' + y + '" r="3.8" fill="#1d1409"/>'; }
+    [[-11, 158], [11, 158], [-11, 182], [11, 182]].forEach(function (p) { tk += hole(846 + p[0], p[1]); });
+    for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) tk += hole(909 + (c - 1.5) * 12, 158 + r * 24);
+    tk += hole(972, 170);
+    o += hs('hs_ticket_holes', tk, 'E');
+
+    // F 脸谱符锁圆盘铜箱（三圆窗拨盘 + 锁孔，无抽屉拉手）
+    var mb = '<rect x="810" y="292" width="198" height="290" rx="10" fill="#3b2c1c" stroke="#161008" stroke-width="4"/>';
+    mb += '<rect x="820" y="302" width="178" height="270" rx="7" fill="none" stroke="#c99a4b" stroke-width="2.5"/>';
+    if (!s.flags.sl_mask_open) {
+      mb += '<circle cx="909" cy="424" r="68" fill="#1b140c" stroke="url(#brassG)" stroke-width="9"/>';
+      [872, 909, 946].forEach(function (dx) {
+        mb += '<circle cx="' + dx + '" cy="416" r="16" fill="#2c2216" stroke="#d4a24e" stroke-width="3"/>';
+        for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3; mb += '<line x1="' + (dx + Math.cos(a) * 10).toFixed(1) + '" y1="' + (416 + Math.sin(a) * 10).toFixed(1) + '" x2="' + (dx + Math.cos(a) * 13).toFixed(1) + '" y2="' + (416 + Math.sin(a) * 13).toFixed(1) + '" stroke="#d4a24e" stroke-width="2"/>'; }
+      });
+      mb += '<circle cx="909" cy="462" r="7" fill="#d4a24e"/><rect x="905" y="462" width="8" height="14" rx="2" fill="#d4a24e"/>';
+      mb += Art.brassPlate(909, 528, 110, 22, '', 12);
+    } else {
+      mb += '<rect x="826" y="356" width="166" height="186" rx="6" fill="#120d08" stroke="#c99a4b" stroke-width="3.5"/>';
+      mb += '<polygon points="826,356 802,374 802,558 826,542" fill="#5a3f24" stroke="#1d1409" stroke-width="3"/>';
+      mb += Art.brassPlate(909, 312, 120, 24, '', 12);
+    }
+    o += hs('hs_u_mask_cab', mb, 'F');
+    return o + G.lensOverlayCorners(s);
   };
 
+  // ---------------- foyer_e：后场木门(A) + 戏单框(B) + 票房收银铁盒(C) + 海报立柜(D) + 穿衣镜(E) + 红绒座椅(F) ----------------
   Art.SCENES.foyer_e = function (s) {
-    var o = G.base('#7d6a52', '#63513d', '#3c2318', 102);
-    o += SP.shelf(88, 248, 168, 'tall', 12) + SP.crate(100, 498, 140, 88);
-    o += '<path d="M 288 100 Q 396 112 504 100" stroke="#8a241a" stroke-width="5" fill="none"/>';
-    [4, 8, 1].forEach(function (n, idx) {
-      var tx = 306 + idx * 64, ty = 106;
-      o += '<rect x="' + (tx + 3) + '" y="' + (ty + 4) + '" width="56" height="152" fill="#000" opacity=".2"/><rect x="' + tx + '" y="' + ty + '" width="56" height="152" rx="3" fill="#e5d3a7" stroke="#3a2513" stroke-width="2.5"/><rect x="' + tx + '" y="' + ty + '" width="56" height="18" fill="#8a241a"/><circle cx="' + (tx + 28) + '" cy="' + (ty + 9) + '" r="3" fill="#d8c39a"/>';
-      o += G.dots(tx + 28, ty + 74, n, '#2b1b0e', 4.6, 2) + Art.txt(tx + 28, ty + 140, String(n), 24, '#8a241a', 'font-weight="bold"');
-    });
-    o += SP.window(914, { w: 160, top: 92, sill: 254, view: 'sun', glass: '#f3ebd2', curtain: '#8a241a' }) + G.sunbeams(836, 104, 150);
-    o += Art.brassPlate(662, 100, 210, 38, '', 16) + G.mask(616, 184, 0.95, 'red') + G.mask(708, 184, 0.95, 'ink');
-    o += hs('hs_f_cabinet', SP.cabinet(292, 316, 208, 268, { rows: 3, col: '#5a3b24', top: '#7a5638' }) + '<g transform="rotate(-8 370 310)"><rect x="336" y="302" width="64" height="12" fill="#e5d3a7" stroke="#2b1b0c" stroke-width="2"/></g>' + Art.brassPlate(396, 356, 92, 24, '票柜', 14), S.C);
-    var boxOpen = s.flags.dl_ticket_open;
-    var bInner = '<rect x="838" y="504" width="162" height="14" fill="#6e4b2e" stroke="#1d120a" stroke-width="2.5"/><rect x="848" y="518" width="16" height="68" fill="#4a2e1a" stroke="#1d120a" stroke-width="2"/><rect x="974" y="518" width="16" height="68" fill="#4a2e1a" stroke="#1d120a" stroke-width="2"/>';
-    bInner += Art.brassPlate(919, 300, 144, 34, '票房', 18) + '<rect x="872" y="348" width="94" height="56" rx="4" fill="#3b2616" stroke="#c99a4b" stroke-width="2.5"/>' + Art.vicon('key', 919, 376, 34);
-    if (boxOpen) {
-      bInner += '<rect x="848" y="392" width="142" height="30" rx="4" fill="#3a4042" stroke="#c99a4b" stroke-width="3"/><rect x="848" y="424" width="142" height="80" rx="4" fill="#241c16" stroke="#c99a4b" stroke-width="3"/><rect x="858" y="432" width="122" height="64" fill="#0d0a07"/>';
-    } else {
-      bInner += '<rect x="848" y="424" width="142" height="80" rx="5" fill="url(#ironG)" stroke="#c99a4b" stroke-width="3"/><rect x="864" y="438" width="110" height="28" rx="3" fill="#1b1f20" stroke="#c99a4b" stroke-width="2"/>';
-      for (var k = 0; k < 3; k++) bInner += '<rect x="' + (870 + k * 34) + '" y="441" width="26" height="22" fill="#e8dcbc" stroke="#111" stroke-width="1.5"/>';
-      bInner += G.padlock(919, 486);
-    }
-    o += hs('hs_f_box', bInner, S.F);
-    o += hs('hs_f_mirror_e', G.mirrorC(1120, 410, 142, 340, 2, s.lensOn) + '<circle cx="1120" cy="248" r="14" fill="url(#brassG)" stroke="#1e1409" stroke-width="3"/><path d="M1096 252 L1120 236 L1144 252" fill="url(#brassG)" stroke="#1e1409" stroke-width="2.5"/>', S.G);
-    return o;
-  };
+    var o = G.baseRoomA(102) + SP.rug(640, 620, 280, 20, '#4d1510');
+    // A 通后场的木门：暖绿灯窗 + 「后场」铜牌（铜牌画在门顶板、槽 A 热区内）
+    var dr = SP.door(172, { color: '#5a3322' });
+    dr += '<rect x="108" y="250" width="128" height="34" rx="4" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="3"/>' + Art.txt(172, 273, '后场', 20, '#23190c', 'font-weight="bold"');
+    dr += '<circle cx="172" cy="324" r="26" fill="#6fae7c" stroke="#22180e" stroke-width="5"/><circle cx="172" cy="324" r="16" fill="#c8f5be" opacity=".6"/><line x1="146" y1="324" x2="198" y2="324" stroke="#22180e" stroke-width="3"/>';
+    o += hs('door_to_back', dr, 'A');
 
-  Art.SCENES.foyer_s = function (s) {
-    var o = G.base('#7d6a52', '#62503c', '#3c2318', 103);
-    o += SP.window(396, { w: 168, top: 96, sill: 254, view: 'sun', glass: '#f2e8cd', far: '#bda676', near: '#a68c5c', curtain: '#8a241a' }) + G.sunbeams(316, 106, 150);
-    o += SP.lamp(914, 186, true) + SP.picture(914, 252, 150, 76, 'moth') + SP.plant(1120, 520, 0.95, false);
-    // H 非热点：灵视蓝字 3 1 5 暗匾
-    o += '<rect x="540" y="92" width="244" height="146" rx="5" fill="#2b221a" stroke="#6e4f2a" stroke-width="5"/><rect x="548" y="100" width="228" height="130" fill="none" stroke="#3a2d1e" stroke-width="2"/>';
+    // B 戏单框
+    var pb = '<rect x="306" y="100" width="170" height="152" rx="5" fill="#4a2c17" stroke="#1d1209" stroke-width="4"/>';
+    pb += '<rect x="318" y="112" width="146" height="128" fill="#e8d5a8" stroke="#6e4b26" stroke-width="2"/>';
+    pb += '<rect x="328" y="120" width="126" height="20" fill="#a82c20"/>';
+    pb += G.mask(391, 176, 0.85, 'white');
+    pb += '<g stroke="#6e4b26" stroke-width="3" stroke-linecap="round"><line x1="336" y1="214" x2="446" y2="214"/><line x1="346" y1="226" x2="436" y2="226"/></g>';
+    o += hs('hs_f_playbill', pb, 'B');
+
+    // C 票房收银圆盘密码铁盒（三位数字窗 + 锁牌，非抽屉柜）
+    var fb = '<rect x="296" y="336" width="190" height="246" rx="10" fill="url(#ironG)" stroke="#121617" stroke-width="4"/>';
+    fb += '<rect x="288" y="322" width="206" height="20" rx="4" fill="#4a5356" stroke="#121617" stroke-width="3"/>';
+    if (!s.flags.dl_ticket_open) {
+      fb += '<circle cx="391" cy="428" r="64" fill="none" stroke="#8c6b35" stroke-width="5" opacity=".7"/>';
+      fb += '<rect x="322" y="384" width="138" height="48" rx="5" fill="#1b140c" stroke="#c99a4b" stroke-width="3"/>';
+      [368, 414].forEach(function (lx) { fb += '<line x1="' + lx + '" y1="386" x2="' + lx + '" y2="430" stroke="#8c6b35" stroke-width="2.5"/>'; });
+      fb += Art.txt(345, 417, '0', 28, '#f0cf7c', 'font-weight="bold"') + Art.txt(391, 417, '0', 28, '#f0cf7c', 'font-weight="bold"') + Art.txt(437, 417, '0', 28, '#f0cf7c', 'font-weight="bold"');
+      fb += '<path d="M 377 472 A 14 14 0 0 1 405 472 L 405 496 L 377 496 Z" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="2.5"/><circle cx="391" cy="482" r="4" fill="#1d1409"/><rect x="389" y="483" width="4" height="9" fill="#1d1409"/>';
+    } else {
+      fb += '<rect x="314" y="366" width="154" height="180" rx="6" fill="#120d08" stroke="#c99a4b" stroke-width="3.5"/>';
+      fb += '<polygon points="314,366 468,366 482,340 300,340" fill="#5d686b" stroke="#121617" stroke-width="3"/>';
+    }
+    o += hs('hs_f_box', fb, 'C');
+
+    // D 海报立柜（特写柜）
+    var cb = SP.cabinet(548, 312, 198, 272, { rows: 2, col: '#6e2a20', top: '#8e3b2d', openRow: -1 });
+    cb += '<rect x="604" y="322" width="86" height="18" rx="3" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="2"/>';
+    o += hs('cab_poster', cb, 'D');
+
+    // E 穿衣镜（灵视下镜角画蓝色「底片 + 放大镜」小图形，无文字密码）
+    var mr = '<ellipse cx="909" cy="172" rx="88" ry="72" fill="#5a3d1e" stroke="#1d1209" stroke-width="5"/><ellipse cx="909" cy="172" rx="75" ry="60" fill="' + (s.lensOn ? '#173f56' : '#3d4c4b') + '" stroke="#c99a4b" stroke-width="3"/>';
+    mr += '<path d="M 862 198 L 900 128" stroke="#e8f4f0" stroke-width="8" opacity=".16" stroke-linecap="round"/>';
+    mr += '<ellipse cx="884" cy="166" rx="17" ry="25" fill="#152021" opacity=".55"/><circle cx="884" cy="140" r="11" fill="#152021" opacity=".55"/>';
     if (s.lensOn) {
-      o += '<ellipse cx="662" cy="164" rx="120" ry="70" fill="#3aa8ff" opacity=".26" filter="url(#blur14)"/>' + Art.txt(662, 166, '3 1 5', 52, '#8ce8ff', 'font-weight="bold"');
-      o += G.dots(600, 210, 3, '#8ce8ff', 4, 3) + G.dots(662, 210, 1, '#8ce8ff', 4, 1) + G.dots(724, 210, 5, '#8ce8ff', 4, 3);
-    } else {
-      o += '<g stroke="#5b4d3b" stroke-width="3.5" opacity=".6" stroke-linecap="round" fill="none"><path d="M594 130 L616 170 M612 128 L592 168 M652 134 L676 166 M704 128 L738 128 L712 168 L742 168"/></g>';
+      mr += '<circle cx="944" cy="176" r="34" fill="#0d2a3c" opacity=".75"/>';
+      mr += '<rect x="920" y="148" width="38" height="20" fill="#103c56" stroke="#7ce4ff" stroke-width="2.5"/><line x1="926" y1="152" x2="952" y2="152" stroke="#7ce4ff" stroke-width="2" stroke-dasharray="3 3"/>';
+      mr += '<circle cx="952" cy="178" r="12" fill="none" stroke="#7ce4ff" stroke-width="4"/><line x1="961" y1="187" x2="972" y2="198" stroke="#7ce4ff" stroke-width="4.5" stroke-linecap="round"/>';
     }
-    o += hs('hs_f_drape', SP.curtain(88, 238, 168, 346, '#8a241a', 0.06) + '<path d="M 92 440 Q 170 468 248 440" stroke="#d8b46a" stroke-width="6" fill="none"/>', S.A);
-    var tbl = SP.table(550, 224, 432, { col: '#4e311c', topCol: '#7a5434', apron: true });
-    o = o.replace('</svg>', '');
-    tbl += SP.candles(662, 430, 3, true, 1.25) + '<rect x="548" y="416" width="70" height="14" transform="rotate(-8 580 420)" fill="#e5d3a7" stroke="#2b1b0c" stroke-width="2"/>';
-    tbl += '<polygon points="686,418 744,412 752,428 692,432" fill="#d8c39a" stroke="#2b1b0c" stroke-width="2"/>';
-    tbl += '<rect x="652" y="450" width="20" height="138" fill="#4e311c" stroke="#1d120a" stroke-width="3"/><polygon points="600,586 724,586 708,574 616,574" fill="#3b2415" stroke="#1d120a" stroke-width="2.5"/>';
-    o += hs('hs_f_table', tbl, S.D);
-    var coat = '<rect x="915" y="312" width="8" height="270" fill="#5a3a20" stroke="#1d120a" stroke-width="2"/><ellipse cx="919" cy="584" rx="52" ry="8" fill="#3b2415" stroke="#1d120a" stroke-width="2.5"/><circle cx="919" cy="304" r="11" fill="url(#brassG)" stroke="#1d120a" stroke-width="2.5"/>';
-    coat += '<path d="M 876 344 L 962 344" stroke="#c99a4b" stroke-width="6" stroke-linecap="round"/><path d="M 888 344 C 862 360 850 410 854 448 L 876 444 L 874 568 L 964 568 L 962 444 L 984 448 C 988 410 976 360 950 344 Z" fill="#eae3d2" stroke="#2c251c" stroke-width="3"/>';
-    coat += '<path d="M 906 348 L 900 560 M 930 348 L 936 560" stroke="#beb5a2" stroke-width="3.5" opacity=".7"/><rect x="874" y="446" width="90" height="12" fill="#8a241a"/>';
-    o += hs('hs_f_coat', coat, S.F);
-    return o;
+    o += hs('hs_f_mirror_e', mr, 'E');
+
+    // F 第一排红绒座椅
+    var st = '<rect x="836" y="318" width="146" height="164" rx="22" fill="#8a241a" stroke="#260b08" stroke-width="4"/>';
+    st += '<rect x="850" y="332" width="118" height="134" rx="16" fill="#b33124" stroke="#4a120c" stroke-width="3"/>';
+    [[878, 372], [940, 372], [878, 418], [940, 418]].forEach(function (p) { st += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#5e1710"/>'; });
+    st += '<rect x="816" y="428" width="26" height="84" rx="10" fill="#6e1b13" stroke="#260b08" stroke-width="3.5"/><rect x="976" y="428" width="26" height="84" rx="10" fill="#6e1b13" stroke="#260b08" stroke-width="3.5"/>';
+    st += '<rect x="824" y="466" width="170" height="44" rx="12" fill="#b33124" stroke="#260b08" stroke-width="4"/>';
+    st += '<rect x="834" y="510" width="16" height="72" fill="#3b2414" stroke="#140b05" stroke-width="2.5"/><rect x="958" y="510" width="16" height="72" fill="#3b2414" stroke="#140b05" stroke-width="2.5"/>';
+    o += hs('hs_a_seat', st, 'F');
+    return o + G.lensOverlayCorners(s);
   };
 
+  // ---------------- foyer_s：红绒大幕(A) + 班规木牌(B) + 道具木箱(C) + 计数台(D) + 空戏袍挂钩(E) + 缆绳空箱(F) ----------------
+  Art.SCENES.foyer_s = function (s) {
+    var o = G.baseRoomA(103);
+    o += '<rect x="0" y="52" width="1280" height="26" fill="#6e1b13" stroke="#260b08" stroke-width="3"/><line x1="0" y1="78" x2="1280" y2="78" stroke="#d4a24e" stroke-width="3"/>';
+    for (var lx = 60; lx < 1240; lx += 80) o += '<circle cx="' + lx + '" cy="604" r="6" fill="#f0c86a" opacity=".75"/><circle cx="' + lx + '" cy="604" r="16" fill="#f0b45c" opacity=".12"/>';
+
+    // A 红绒大幕（灵视下幕侧浮蓝光纹样，不写数字）
+    var dr = SP.curtain(92, 244, 160, 334, '#9c281d', 0.12);
+    if (s.lensOn) {
+      dr += '<g fill="none" stroke="#7ce4ff" stroke-width="3" opacity=".85"><circle cx="236" cy="344" r="9"/><polygon points="236,372 246,384 236,396 226,384"/><circle cx="236" cy="424" r="7"/><path d="M 228 456 Q 236 446 244 456 T 236 474"/></g>';
+      dr += '<circle cx="236" cy="410" r="42" fill="#7ce4ff" opacity=".12"/>';
+    }
+    o += hs('hs_f_drape', dr, 'A');
+
+    // B 班规木牌
+    var nt = '<rect x="302" y="104" width="178" height="144" rx="6" fill="#5d3f24" stroke="#1f140a" stroke-width="4"/>';
+    nt += '<rect x="312" y="114" width="158" height="124" rx="3" fill="#7a5734" stroke="#3b2614" stroke-width="2"/>';
+    [138, 166, 194].forEach(function (ry, idx) {
+      nt += '<circle cx="332" cy="' + ry + '" r="4" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="1.5"/>';
+      nt += '<rect x="346" y="' + (ry - 4) + '" width="' + (110 - idx * 14) + '" height="8" rx="3" fill="#3b2614" opacity=".8"/>';
+    });
+    nt += '<rect x="436" y="210" width="24" height="20" fill="#a82c20" stroke="#4a120c" stroke-width="2" transform="rotate(-8 448 220)"/>';
+    o += hs('hs_f_notice', nt, 'B');
+
+    // C 道具木箱（特写柜，2 抽屉拉手）
+    var cp = SP.cabinet(298, 348, 186, 236, { rows: 2, col: '#5d4128', top: '#7d5d3b', openRow: -1 });
+    cp += Art.brassPlate(391, 322, 96, 18, '', 12);
+    o += hs('cab_prop', cp, 'C');
+
+    // D Plib su_counter 控制台
+    o += hs('hs_u_counter', G.stand(s, 'su_counter', 'D', '#b33124', G.miniPl.su_counter(!!s.flags.pzDone_su_counter)), 'D');
+
+    // E 空戏袍挂钩
+    var ct = '<rect x="814" y="102" width="190" height="18" rx="4" fill="#5a3b1e" stroke="#1d1208" stroke-width="3"/>';
+    [850, 909, 968].forEach(function (hx) { ct += '<path d="M ' + hx + ' 120 L ' + hx + ' 130 Q ' + hx + ' 138 ' + (hx + 7) + ' 134" fill="none" stroke="#d4a24e" stroke-width="4" stroke-linecap="round"/>'; });
+    ct += '<path d="M 891 128 L 927 128 L 954 152 L 942 178 L 933 168 L 939 248 L 879 248 L 885 168 L 876 178 L 864 152 Z" fill="#e8dcc4" stroke="#3b2b1a" stroke-width="3"/>';
+    ct += '<rect x="883" y="188" width="52" height="10" fill="#a82c20" stroke="#4a120c" stroke-width="1.5"/>';
+    o += hs('hs_f_coat', ct, 'E');
+
+    // F 缆绳空木箱（特写柜，全空）
+    var cr = SP.cabinet(810, 360, 198, 224, { rows: 2, col: '#4d3824', top: '#6e5336', openRow: -1 });
+    cr += '<ellipse cx="909" cy="342" rx="40" ry="10" fill="none" stroke="#b99a62" stroke-width="7"/><ellipse cx="909" cy="340" rx="28" ry="7" fill="none" stroke="#8f7344" stroke-width="4"/>';
+    o += hs('cab_rope', cr, 'F');
+    return o + G.lensOverlayCorners(s);
+  };
+
+  // ---------------- foyer_w：引座员高柜(A) + 留声机(B) + 日晷台(C) + 哑伶(D) + 蓝隐墙(E) + 墨面石龛(F) ----------------
   Art.SCENES.foyer_w = function (s) {
-    var o = G.base('#7d6a52', '#62503c', '#3c2318', 104);
-    o += SP.bench(290, 208, '#7d2319');
-    o += G.poster(662, 412, 178, 224, 1) + '<path d="M 586 586 L 612 520 M 738 586 L 712 520 M 662 586 L 662 524" stroke="#3b2415" stroke-width="8" stroke-linecap="round"/>';
-    o += SP.clock(662, 100, 11, 50) + SP.lamp(914, 166, true) + SP.picture(914, 236, 150, 76, 'eye') + SP.pipes([[1120, 68], [1120, 586]], '#5d4b38', 16) + SP.valve(1120, 390, 24, '#8a2c1e');
-    o += hs('hs_f_niche', SP.archDoor(172, { w: 142, h: 338, keyhole: false }) + '<g transform="rotate(-6 172 386)"><rect x="86" y="372" width="172" height="28" fill="#6b4e31" stroke="#1d140b" stroke-width="3"/></g><g transform="rotate(7 172 468)"><rect x="86" y="454" width="172" height="28" fill="#755737" stroke="#1d140b" stroke-width="3"/></g>' + SP.web(100, 256, 44, false), S.A);
-    var nb = '<rect x="294" y="94" width="204" height="180" rx="4" fill="#4a301d" stroke="#c99a4b" stroke-width="4"/>' + Art.brassPlate(396, 104, 96, 24, '班规', 15);
-    nb += '<rect x="310" y="140" width="30" height="20" fill="#e5d3a7" stroke="#1d120a" stroke-width="2"/>' + G.dots(325, 150, 4, '#2b1b0e', 2.5, 4) + Art.txt(384, 157, '＝', 20, '#e8dcbc') + Art.vicon('key', 446, 150, 30);
-    nb += G.mask(325, 202, 0.36, 'red') + Art.txt(384, 209, '＝', 20, '#e8dcbc') + G.puppet(446, 202, 0.24, { kind: 'carved' });
-    nb += '<circle cx="325" cy="250" r="14" fill="#3aa8e8" stroke="#c99a4b" stroke-width="3"/>' + Art.txt(384, 257, '＝', 20, '#e8dcbc') + Art.vicon('eye', 446, 250, 28);
-    o += hs('hs_f_notice', nb, S.B);
-    o += hs('hs_f_crates', SP.crate(842, 494, 152, 90) + SP.crate(852, 408, 128, 86) + SP.crate(872, 334, 96, 74) + '<g fill="none" stroke="#b89358" stroke-width="4"><ellipse cx="920" cy="312" rx="36" ry="11"/><ellipse cx="920" cy="306" rx="30" ry="9"/></g>', S.F);
-    return o;
-  };
+    var o = G.baseRoomA(104) + SP.rug(420, 620, 240, 18, '#5e1812');
 
-  // ================= aud 观众大厅 =================
-  Art.SCENES.aud_n = function (s) {
-    var o = Art.shell({ kind: 'normal', wall1: '#5e1b14', wall2: '#47130e', wain: '#3c2318', seed: 201 });
-    o += '<rect x="264" y="528" width="752" height="60" fill="#3b2416" stroke="#1a0f08" stroke-width="3"/>';
-    o += '<rect x="310" y="80" width="660" height="184" fill="#3b2612" stroke="#d8b46a" stroke-width="5"/><rect x="322" y="92" width="636" height="160" fill="' + (s.flags.projOn ? '#f6e1a8' : '#c4b088') + '" stroke="#2a1b0e" stroke-width="3"/>';
-    if (s.flags.projOn) {
-      o += '<ellipse cx="640" cy="172" rx="360" ry="120" fill="#ffe9a8" opacity=".28" filter="url(#blur14)"/>';
-      o += G.puppet(548, 166, 0.8, { kind: 'black' }) + G.cubeGold(606, 106, 26, true);
-      o += '<rect x="706" y="194" width="228" height="50" rx="4" fill="#5e1b14" stroke="#c99a4b" stroke-width="3"/>';
-      o += G.sym('diamond', 746, 219, 30) + G.sym('tri', 820, 219, 30) + G.sym('wave', 894, 219, 30);
-      o += '<polygon points="0,140 320,96 320,248 0,380" fill="#fff3c8" opacity=".1"/>';
+    // A 引座员高立柜（特写柜，2 抽屉拉手）
+    var uc = SP.cabinet(92, 256, 160, 328, { rows: 2, col: '#5e2620', top: '#7e372c', openRow: -1 });
+    uc += '<rect x="100" y="264" width="8" height="310" fill="#d4a24e" opacity=".35"/><rect x="236" y="264" width="8" height="310" fill="#d4a24e" opacity=".35"/>';
+    o += hs('cab_usher', uc, 'A');
+
+    // B 铜喇叭留声机
+    var gr = '<path d="M 386 210 C 376 178 348 166 326 134 C 350 112 412 110 444 128 C 424 160 408 184 402 210 Z" fill="url(#brassG)" stroke="#3b2710" stroke-width="3.5"/>';
+    gr += '<ellipse cx="385" cy="128" rx="58" ry="19" fill="#6e4c20" stroke="#3b2710" stroke-width="3"/><ellipse cx="385" cy="129" rx="38" ry="11" fill="#3b2710" opacity=".65"/>';
+    gr += '<rect x="338" y="214" width="106" height="42" rx="4" fill="#5d3b22" stroke="#1f140a" stroke-width="3.5"/><ellipse cx="391" cy="214" rx="44" ry="8" fill="#1e1a17" stroke="#c99a4b" stroke-width="2.5"/>';
+    gr += '<rect x="352" y="230" width="78" height="16" rx="2" fill="url(#brassG)" stroke="#2b1b0c" stroke-width="2"/>';
+    o += hs('hs_a_gramophone', gr, 'B');
+
+    // C Plib su_rings 控制台（在 C 槽，cx=391，▼ 落点 391,422）
+    o += hs('hs_f_rings', G.stand(s, 'su_rings', 'C', '#6fd8ea', G.miniPl.su_rings(!!s.flags.pzDone_su_rings)), 'C');
+
+    // D 白瓷面具哑伶（脚 586、sc 0.92 → 面顶 ~273、托盘 ~446；白瓷盘画在 y=448）
+    var mm = G.mime(647, 586, 0.92, { tray: true });
+    mm += '<ellipse cx="647" cy="448" rx="46" ry="8" fill="#f7f3ea" stroke="#3a3226" stroke-width="2.5"/>';
+    if (s.flags.mimePleased) mm += '<circle cx="647" cy="430" r="24" fill="#e8d5a8" opacity=".12"/>';
+    o += hs('hs_a_mime', mm, 'D');
+
+    // E 蓝色隐字墙：仅灵视下画蓝荧光「胶片 → 三角棱镜 → 五角秘印」图形；平时只画普通墙斑
+    var bc = '<rect x="804" y="96" width="210" height="152" rx="6" fill="' + (s.lensOn ? '#15252e' : '#6a251d') + '" stroke="' + (s.lensOn ? '#3b8cb0' : '#8a3a2c') + '" stroke-width="2.5"/>';
+    if (!s.lensOn) {
+      bc += '<g fill="#4d1a14" opacity=".5"><circle cx="838" cy="132" r="7"/><circle cx="904" cy="196" r="9"/><circle cx="968" cy="146" r="6"/><circle cx="874" cy="222" r="5"/><ellipse cx="944" cy="222" rx="14" ry="5"/></g>';
     } else {
-      o += '<ellipse cx="520" cy="160" rx="60" ry="24" fill="#8f7c58" opacity=".22"/>' + SP.web(330, 100, 40, false);
+      bc += '<circle cx="838" cy="172" r="26" fill="#3aa8ff" opacity=".16"/><circle cx="909" cy="172" r="30" fill="#3aa8ff" opacity=".16"/><circle cx="980" cy="172" r="28" fill="#3aa8ff" opacity=".16"/>';
+      bc += '<circle cx="836" cy="170" r="19" fill="#123a52" stroke="#7ce4ff" stroke-width="3.5"/><circle cx="836" cy="170" r="5" fill="#7ce4ff"/>';
+      bc += '<g fill="#7ce4ff"><circle cx="836" cy="158" r="2.6"/><circle cx="848" cy="170" r="2.6"/><circle cx="836" cy="182" r="2.6"/><circle cx="824" cy="170" r="2.6"/></g>';
+      bc += '<path d="M 855 176 Q 862 186 868 174" fill="none" stroke="#7ce4ff" stroke-width="3.5"/>';
+      bc += '<path d="M 868 172 L 882 172 M 877 166 L 883 172 L 877 178" stroke="#9ef0ff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      bc += '<polygon points="909,146 931,188 887,188" fill="#1d6d96" fill-opacity=".7" stroke="#9ef0ff" stroke-width="3.5" stroke-linejoin="round"/><line x1="894" y1="180" x2="922" y2="162" stroke="#d8fbff" stroke-width="2.5"/>';
+      bc += '<path d="M 935 172 L 949 172 M 944 166 L 950 172 L 944 178" stroke="#9ef0ff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      bc += G.star5(982, 172, 21, '#7ce4ff', '#0e3a52');
     }
-    o += SP.curtain(296, 76, 688, 192, '#8a241a', s.flags.projOn ? 0.85 : (s.flags.shadowLit ? 0.42 : 0.12));
-    for (var fx = 300; fx <= 980; fx += 68) o += '<circle cx="' + fx + '" cy="528" r="9" fill="' + (s.flags.projOn ? '#ffe08a' : '#5c4428') + '" stroke="#1d140b" stroke-width="2.5"/>';
-    o += SP.rug(640, 626, 300, 26, '#6e1912');
+    o += hs('hs_blue_clue', bc, 'E');
 
-    var stair = SP.archDoor(172, { w: 142, h: 338, glow: s.flags.stairUnlocked ? '#8f6b32' : '#1d1610', keyhole: false });
-    if (s.flags.stairUnlocked) {
-      for (var st = 0; st < 5; st++) stair += '<rect x="' + (128 + st * 6) + '" y="' + (556 - st * 34) + '" width="' + (88 - st * 12) + '" height="12" fill="#5a4632" stroke="#1d140b" stroke-width="2"/>';
+    // F 墨面纹章石龛（石柱壁龛造型，非柜；顶部钥匙石画墨脸小图标提示缺什么）
+    var nd = '<path d="M 812 584 L 812 350 A 97 72 0 0 1 1006 350 L 1006 584 Z" fill="#4d4c46" stroke="#1c1b18" stroke-width="4"/>';
+    nd += '<path d="M 834 584 L 834 358 A 75 56 0 0 1 984 358 L 984 584 Z" fill="' + (s.flags.inkDoorOpen ? '#0d1214' : '#24221e') + '" stroke="#c99a4b" stroke-width="2.5"/>';
+    nd += '<polygon points="892,284 926,284 930,322 888,322" fill="#625f57" stroke="#1c1b18" stroke-width="2.5"/>' + G.mask(909, 304, 0.42, 'ink');
+    if (!s.flags.inkDoorOpen) {
+      nd += '<ellipse cx="909" cy="434" rx="38" ry="50" fill="#13100e" stroke="#6e5a36" stroke-width="3.5"/>';
+      nd += '<ellipse cx="896" cy="426" rx="6" ry="9" fill="#3b342a"/><ellipse cx="922" cy="426" rx="6" ry="9" fill="#3b342a"/><path d="M 894 452 L 924 452" stroke="#3b342a" stroke-width="4" stroke-linecap="round"/>';
     } else {
-      for (var gx = 114; gx <= 230; gx += 19) stair += '<line x1="' + gx + '" y1="332" x2="' + gx + '" y2="586" stroke="#23282a" stroke-width="7"/><line x1="' + gx + '" y1="332" x2="' + gx + '" y2="586" stroke="#5a6466" stroke-width="2"/>';
-      stair += '<rect x="108" y="392" width="128" height="12" fill="#23282a" stroke="#111" stroke-width="2"/>' + G.padlock(214, 428);
+      nd += '<polygon points="984,358 1000,368 1000,584 984,584" fill="#383731" stroke="#161513" stroke-width="2.5"/>';
+      if (!RLhasPage4(s)) {
+        nd += '<rect x="883" y="406" width="52" height="64" rx="3" fill="#efe3c2" stroke="#8c6b35" stroke-width="3"/><line x1="892" y1="422" x2="926" y2="422" stroke="#8a241a" stroke-width="3"/><line x1="892" y1="434" x2="926" y2="434" stroke="#8c6b35" stroke-width="2.5"/><line x1="892" y1="446" x2="918" y2="446" stroke="#8c6b35" stroke-width="2.5"/>';
+      }
+      nd += '<rect x="854" y="546" width="110" height="16" rx="3" fill="#3b3932" stroke="#1c1b18" stroke-width="2"/>';
     }
-    stair += Art.brassPlate(172, 254, 92, 26, '暗梯', 15);
-    o += hs('hs_a_stage_stair', stair, S.A);
-
-    var pit = '<path d="M 396 306 L 396 430" stroke="#c99a4b" stroke-width="3"/><polygon points="340,346 452,346 440,418 352,418" fill="#2b2118" stroke="#c99a4b" stroke-width="3"/>' + Art.vicon('play', 396, 382, 32, '#d8b46a');
-    pit += '<polygon points="290,462 502,462 510,586 282,586" fill="#090807" stroke="#4a3524" stroke-width="6"/><path d="M 304 494 L 488 494" stroke="#5a6466" stroke-width="3" opacity=".35"/><path d="M 324 546 L 358 528 L 372 554 Z M 428 540 L 462 522 L 474 550 Z" fill="#1d1b19"/>';
-    pit += '<path d="M 288 446 L 504 446" stroke="#d8b46a" stroke-width="7" stroke-linecap="round"/>';
-    for (var px = 296; px <= 500; px += 34) pit += '<line x1="' + px + '" y1="446" x2="' + px + '" y2="474" stroke="#c99a4b" stroke-width="5"/>';
-    pit += '<path d="M 286 474 L 506 474 L 510 586 L 282 586 Z" fill="#140d09" opacity=".25"/>';
-    if (s.flags.pitHooked) pit += '<line x1="402" y1="446" x2="402" y2="486" stroke="#b8a478" stroke-width="3"/><path d="M402 486 Q414 494 408 504" stroke="#7c8587" stroke-width="5" fill="none"/>';
-    o += hs('hs_a_pit', pit, S.C);
-
-    var shIcon = function (x, y) {
-      var r = '<rect x="' + (x - 66) + '" y="' + (y - 36) + '" width="132" height="72" rx="5" fill="' + (s.flags.shadowLit ? '#f7dc98' : '#b39760') + '" stroke="#c99a4b" stroke-width="4"/>';
-      if (s.flags.pzDone_su_shadow) return r + G.puppet(x, y + 2, 0.33, { kind: 'black' });
-      return r + '<g opacity=".8">' + G.puppet(x - 16, y + 3, 0.28, { kind: 'black' }) + G.puppet(x + 18, y - 1, 0.26, { kind: 'black' }) + '</g>';
-    };
-    o += hs('hs_a_shadow', G.stand(662, '#e0a23c', shIcon, s.flags.pzDone_su_shadow), S.D);
-    return o;
+    o += hs('hs_u_face_door', nd, 'F');
+    return o + G.lensOverlayCorners(s);
   };
 
-  Art.SCENES.aud_e = function (s) {
-    var o = Art.shell({ kind: 'normal', wall1: '#5e1b14', wall2: '#47130e', wain: '#3c2318', seed: 202 });
-    o += SP.rug(640, 626, 300, 26, '#6e1912') + G.poster(396, 182, 192, 174, 1) + SP.window(914, { w: 156, top: 92, sill: 250, view: 'sun', glass: '#efe4c4', curtain: '#8a241a' }) + SP.pillar(620, 92, 84, 588, '#6b4b28') + SP.lamp(1120, 164, true) + Art.clockFace(1120, 238, 32, 8, 0);
-    o += hs('hs_a_bench_e', '<rect x="292" y="314" width="208" height="140" rx="12" fill="#8a241a" stroke="#260b08" stroke-width="3.5"/><rect x="288" y="308" width="216" height="20" rx="5" fill="#5a341c" stroke="#1d1109" stroke-width="3"/><rect x="286" y="452" width="220" height="34" rx="8" fill="#a82c20" stroke="#260b08" stroke-width="3"/><rect x="298" y="486" width="14" height="100" fill="#3b2415"/><rect x="480" y="486" width="14" height="100" fill="#3b2415"/>' + Art.brassPlate(396, 364, 66, 24, '柒排', 14), S.C);
-    var ush = '<rect x="850" y="344" width="138" height="242" fill="#4e2f1b" stroke="#1d120a" stroke-width="3.5"/><polygon points="842,346 996,346 984,322 854,322" fill="#6e4b2e" stroke="#1d120a" stroke-width="3"/><rect x="866" y="386" width="106" height="150" fill="rgba(0,0,0,.15)" stroke="#2a1b10" stroke-width="2.5"/>' + Art.brassPlate(919, 410, 88, 26, '引座', 14);
-    ush += '<g transform="rotate(-10 916 330)"><rect x="884" y="324" width="52" height="14" rx="3" fill="url(#brassG)" stroke="#24180b" stroke-width="2"/><rect x="932" y="321" width="16" height="20" rx="2" fill="#d8e8e2" stroke="#24180b" stroke-width="2"/></g>';
-    ush += '<circle cx="860" cy="470" r="8" fill="url(#brassG)" stroke="#1d120a" stroke-width="2"/><rect x="856" y="470" width="8" height="116" fill="#c99a4b"/><ellipse cx="860" cy="586" rx="20" ry="5" fill="#c99a4b" stroke="#1d120a" stroke-width="2"/><path d="M 860 472 Q 914 528 968 472" stroke="#b33124" stroke-width="7" fill="none"/><circle cx="970" cy="470" r="8" fill="url(#brassG)" stroke="#1d120a" stroke-width="2"/><rect x="966" y="470" width="8" height="116" fill="#c99a4b"/>';
-    o += hs('hs_a_usher_e', ush, S.F);
-    o += hs('hs_a_to_proj', G.doorArt(1120, '机房', { color: '#4f2c1e', roundWin: 'glow' }), S.G);
-    return o;
-  };
-
-  Art.SCENES.aud_s = function (s) {
-    var o = Art.shell({ kind: 'normal', wall1: '#5e1b14', wall2: '#47130e', wain: '#3c2318', seed: 203 });
-    o += SP.bench(290, 212, '#7d2117') + SP.window(914, { w: 160, top: 92, sill: 252, view: 'sun', glass: '#f2e8cc', curtain: '#8a241a' }) + SP.picture(662, 168, 210, 126, 'eye', '#8f622c') + SP.rug(640, 624, 300, 26, '#6e1912');
-    o += G.poster(396, 174, 188, 134, 1);
-    o += hs('hs_a_to_foyer', G.doorArt(172, '门厅', { color: '#5c2c1d' }), S.A);
-    var seats = seatRow(538, 286, 4, 248, '#a82c20', 98);
-    if (!s.flags.pg2) seats += '<polygon points="620,456 648,442 656,470 624,476" fill="#efe3c2" stroke="#3b2412" stroke-width="2"/><line x1="626" y1="458" x2="644" y2="452" stroke="#8a241a" stroke-width="2"/>';
-    o += hs('hs_a_seat', seats, S.D);
-    o += hs('hs_a_mime', G.mime(919, 586, 0.85, { tray: true }) + '<rect x="884" y="502" width="70" height="84" fill="#1c1412" stroke="#c99a4b" stroke-width="2.5"/><rect x="878" y="496" width="82" height="8" fill="#3b2a22" stroke="#c99a4b" stroke-width="2"/>', S.F);
-    var tallP = '<rect x="1042" y="242" width="156" height="336" fill="#3c2516" stroke="#c99a4b" stroke-width="4"/><rect x="1054" y="254" width="132" height="312" fill="#e0cda1" stroke="#8a241a" stroke-width="3"/><rect x="1054" y="254" width="132" height="30" fill="#8a241a"/>' + Art.txt(1120, 276, '夜 戏', 20, '#f2dfb4', 'font-weight="bold"');
-    tallP += G.puppet(1120, 416, 0.95, { kind: 'black' }) + '<circle cx="1152" cy="532" r="20" fill="#b33124" opacity=".88"/>' + Art.txt(1120, 556, '无 脸', 22, '#8a241a', 'font-weight="bold"');
-    o += hs('hs_a_poster_back', tallP, S.G);
-    return o;
-  };
-
-  Art.SCENES.aud_w = function (s) {
-    var o = Art.shell({ kind: 'normal', wall1: '#5e1b14', wall2: '#47130e', wain: '#3c2318', seed: 204 });
-    o += SP.pillar(134, 92, 62, 588, '#6b4b28') + SP.window(914, { w: 156, top: 92, sill: 250, view: 'sun', glass: '#efe4c4', curtain: '#8a241a' }) + SP.curtain(1040, 96, 160, 486, '#7d1f16', 0.08) + Art.clockFace(662, 166, 46, 7, 20);
-    o += '<circle cx="580" cy="432" r="10" fill="url(#brassG)" stroke="#1d120a" stroke-width="2"/><rect x="575" y="432" width="10" height="152" fill="#c99a4b"/><circle cx="744" cy="432" r="10" fill="url(#brassG)" stroke="#1d120a" stroke-width="2"/><rect x="739" y="432" width="10" height="152" fill="#c99a4b"/><path d="M 580 436 Q 662 494 744 436" stroke="#a82c20" stroke-width="9" fill="none"/>';
-    var cb = '<rect x="292" y="104" width="208" height="172" rx="4" fill="#4a301d" stroke="#1d1109" stroke-width="3.5"/><g><rect x="286" y="88" width="220" height="26" fill="#1d1a17" stroke="#c99a4b" stroke-width="2.5"/>';
-    for (var k = 0; k < 8; k++) cb += '<polygon points="' + (290 + k * 28) + ',88 ' + (302 + k * 28) + ',88 ' + (294 + k * 28) + ',114 ' + (282 + k * 28) + ',114" fill="#e8dcbc"/>';
-    cb += '</g><rect x="304" y="122" width="184" height="140" fill="#d8c39a" stroke="#3b2412" stroke-width="2"/>';
-    cb += G.reel(344, 166, 26, { full: 0.7 }) + Art.vicon('tank', 400, 166, 34) + Art.vicon('play', 456, 166, 32) + G.puppet(396, 222, 0.28, { kind: 'black' });
-    o += hs('hs_a_program', cb, S.B);
-    o += hs('hs_a_bench_w', seatRow(290, 316, 3, 212, '#96261b', 70), S.C);
-    var gr = '<rect x="846" y="440" width="146" height="118" fill="#4e2f1b" stroke="#1d120a" stroke-width="3.5"/><rect x="840" y="430" width="158" height="14" rx="3" fill="#6e4b2e" stroke="#1d120a" stroke-width="2.5"/><rect x="856" y="558" width="12" height="28" fill="#2b1d12"/><rect x="970" y="558" width="12" height="28" fill="#2b1d12"/><circle cx="904" cy="428" r="30" fill="#181515" stroke="#3b3330" stroke-width="2"/><circle cx="904" cy="428" r="9" fill="#b33124"/>';
-    gr += '<path d="M 924 432 C 948 414 956 388 944 366" stroke="#8f622c" stroke-width="16" fill="none" stroke-linecap="round"/><g transform="rotate(-16 906 344)"><path d="M 906 376 L 866 304 L 966 304 L 920 376 Z" fill="url(#brassG)" stroke="#24180b" stroke-width="3"/><ellipse cx="916" cy="302" rx="54" ry="13" fill="#d8b46a" stroke="#24180b" stroke-width="3"/><ellipse cx="916" cy="303" rx="44" ry="8" fill="#4a2e14"/></g>';
-    gr += '<path d="M 992 472 L 1004 472 L 1004 490" stroke="#c99a4b" stroke-width="5" fill="none"/><circle cx="1004" cy="494" r="6" fill="#5a341c"/>';
-    o += hs('hs_a_gramophone', gr, S.F);
-    return o;
-  };
+  function RLhasPage4(s) { return s.pages && s.pages.indexOf(4) >= 0; }
 })(typeof window !== 'undefined' ? window : globalThis);
